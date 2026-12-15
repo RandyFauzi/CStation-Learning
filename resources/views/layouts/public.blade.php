@@ -44,6 +44,12 @@
                     <a href="{{ $portalUrl }}" class="px-4 py-2 rounded-full bg-[#F96B27] hover:bg-[#E55A17] text-white text-sm font-bold shadow-sm transition">
                         Buka Portal
                     </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="px-3.5 py-2 rounded-full border border-slate-200 hover:border-red-200 hover:bg-red-50 text-xs font-bold text-slate-600 hover:text-red-600 transition">
+                            Logout
+                        </button>
+                    </form>
                 @else
                     <a href="{{ route('login') }}" class="text-sm font-bold text-slate-700 hover:text-[#F96B27] px-3 py-2">
                         Masuk

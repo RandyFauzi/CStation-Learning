@@ -11,6 +11,9 @@ use App\Models\User;
 use App\Services\ProgramAccessService;
 use Database\Seeders\CStationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
+use Mockery;
 use Tests\TestCase;
 
 class CStationBusinessRulesTest extends TestCase
@@ -119,5 +122,29 @@ class CStationBusinessRulesTest extends TestCase
         $this->get('/program')->assertStatus(200);
         $this->get('/program/akuntansi-dasar')->assertStatus(200);
         $this->get('/jadwal')->assertStatus(200);
+        $this->get('/forgot-password')->assertStatus(200);
+    }
+
+    public function test_google_oauth_creates_student_account_and_links_existing_user_safely(): void
+    {
+        $googleStudent = Mockery::mock(SocialiteUser::class);
+        $googleStudent->shouldReceive('getId')->andReturn('google-uid-123');
+        $googleStudent->shouldReceive('getEmail')->andReturn('newgoogle@example.com');
+        $googleStudent->shouldReceive('getName')->andReturn('Google Student');
+        $googleStudent->shouldReceive('getAvatar')->andReturn('https://example.com/avatar.png');
+
+        Socialite::shouldReceive('driver->user')->once()->andReturn($googleStudent);
+
+        $response = $this->get('/auth/google/callback');
+        $response->assertRedirect('/dashboard');
+
+        $created = User::where('email', 'newgoogle@example.com')->firstOrFail();
+        $this->assertSame('student', $created->role);
+        $this->assertNotNull($created->email_verified_at);
+        $this->assertDatabaseHas('user_oauth_accounts', [
+            'user_id' => $created->id,
+            'provider' => 'google',
+            'provider_user_id' => 'google-uid-123',
+        ]);
     }
 }

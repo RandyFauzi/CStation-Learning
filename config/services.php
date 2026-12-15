@@ -39,6 +39,12 @@ return [
         'business_number' => env('WHATSAPP_BUSINESS_NUMBER', ''),
     ],
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
+    ],
+
     'mayar' => [
         'enabled' => env('MAYAR_ENABLED', false),
         'api_key' => env('MAYAR_API_KEY'),

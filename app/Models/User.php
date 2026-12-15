@@ -46,6 +46,11 @@ class User extends Authenticatable
         return $this->hasMany(UserRole::class);
     }
 
+    public function oauthAccounts(): HasMany
+    {
+        return $this->hasMany(UserOauthAccount::class);
+    }
+
     public function hasRole(string $role): bool
     {
         if ($this->role === $role) {

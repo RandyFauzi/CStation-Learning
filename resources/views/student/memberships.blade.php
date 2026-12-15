@@ -28,10 +28,12 @@
         </p>
     </div>
 
-    <!-- Learning Pass Ticket Grid (3 col desktop, 2 col tablet, 1 col mobile) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+    <!-- Learning Pass Ticket Grid (3 col desktop centered bottom row, 2 col tablet, 1 col mobile) -->
+    <div class="flex flex-wrap justify-center gap-5">
         @foreach($plans as $plan)
-            <x-learning-pass-card :plan="$plan" />
+            <div class="w-full md:w-[calc(50%-10px)] xl:w-[calc(33.333%-14px)]">
+                <x-learning-pass-card :plan="$plan" />
+            </div>
         @endforeach
     </div>
 

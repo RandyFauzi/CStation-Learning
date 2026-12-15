@@ -4,109 +4,468 @@
 @section('page_title', 'Admin Back-Office')
 
 @section('content')
-<div class="space-y-8">
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        @foreach(['Students' => $stats['students'], 'Tutors' => $stats['tutors'], 'Programs' => $stats['programs'], 'Enrollments' => $stats['active_enrollments'], 'Memberships' => $stats['active_subscriptions'], 'Pending Bayar' => $stats['pending_payments']] as $label => $val)
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-                <div class="text-xs font-semibold text-slate-500">{{ $label }}</div>
-                <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ $val }}</div>
-            </div>
-        @endforeach
+<div class="space-y-6" x-data="{ tab: 'overview', extendModalId: null, extendStudentName: '' }">
+    <!-- Top Welcome Banner + Quick Stats -->
+    <div class="bg-gradient-to-r from-[#0F2942] to-[#1E3A5F] rounded-3xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-orange-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+                CStation Control Center
+            </span>
+            <h2 class="text-2xl font-extrabold tracking-tight">Kelola Platform CStation Learning</h2>
+            <p class="text-xs text-slate-300 mt-1">
+                Verifikasi pembayaran membership, kelola enrollment & jadwal WITA, atur program, dan pantau audit log.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('home') }}" target="_blank" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                ↗ Lihat Website Publik
+            </a>
+            <a href="{{ route('schedule.public') }}" target="_blank" class="px-4 py-2 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-xs font-bold transition">
+                📅 Kalender WITA Publik
+            </a>
+        </div>
     </div>
 
-    <!-- Payment Verification -->
-    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-        <h2 class="text-lg font-extrabold text-slate-900 mb-4">Verifikasi Pembayaran Membership</h2>
+    <!-- 6 KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#F96B27] flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <div>
+                <div class="text-[11px] font-semibold text-slate-500">Students</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ $stats['students'] }}</div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div>
+                <div class="text-[11px] font-semibold text-slate-500">Tutors</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ $stats['tutors'] }}</div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <div>
+                <div class="text-[11px] font-semibold text-slate-500">Programs</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ $stats['programs'] }}</div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+                <div class="text-[11px] font-semibold text-slate-500">Enrollments</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ $stats['active_enrollments'] }}</div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <div>
+                <div class="text-[11px] font-semibold text-slate-500">Memberships</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ $stats['active_subscriptions'] }}</div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border {{ $stats['pending_payments'] > 0 ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200/80' }} shadow-sm flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+                <div class="text-[11px] font-semibold text-slate-500">Pending Bayar</div>
+                <div class="text-xl font-extrabold text-slate-900">{{ $stats['pending_payments'] }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <button type="button" @click="tab = 'overview'"
+            :class="tab === 'overview' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
+            Verifikasi Pembayaran
+            @if($stats['pending_payments'] > 0)
+                <span class="px-1.5 py-0.5 rounded-full bg-white text-[#F96B27] text-[10px]">{{ $stats['pending_payments'] }}</span>
+            @endif
+        </button>
+        <button type="button" @click="tab = 'enrollments'"
+            :class="tab === 'enrollments' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition">
+            Enrollment & Jadwal WITA
+        </button>
+        <button type="button" @click="tab = 'programs'"
+            :class="tab === 'programs' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition">
+            Program & Kurikulum
+        </button>
+        <button type="button" @click="tab = 'users'"
+            :class="tab === 'users' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition">
+            User & Role
+        </button>
+        <button type="button" @click="tab = 'settings'"
+            :class="tab === 'settings' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            class="px-4 py-2 rounded-xl text-xs font-bold transition">
+            Pengaturan & Audit Log
+        </button>
+    </div>
+
+    <!-- TAB 1: VERIFIKASI PEMBAYARAN -->
+    <div x-show="tab === 'overview'" class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Verifikasi Pembayaran Membership</h3>
+                <p class="text-xs text-slate-500">Akses membership mandiri per program hanya aktif setelah Admin menyetujui bukti transfer.</p>
+            </div>
+        </div>
+
         @forelse($pendingTransactions as $tx)
-            <div class="flex flex-wrap items-center justify-between gap-3 p-4 mb-2 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-4 p-4 mb-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs">
                 <div>
-                    <div class="font-extrabold text-slate-900">{{ $tx->transaction_code }} · {{ $tx->user->name }} ({{ $tx->program->title }})</div>
-                    <div class="text-slate-500 mt-0.5">Rp {{ number_format($tx->amount, 0, ',', '.') }} · Status: <strong>{{ $tx->status }}</strong></div>
+                    <div class="font-extrabold text-sm text-slate-900">{{ $tx->transaction_code }} · {{ $tx->user->name }}</div>
+                    <div class="text-slate-500 mt-0.5">
+                        Program: <strong class="text-slate-800">{{ $tx->program->title }}</strong> ·
+                        Rp {{ number_format($tx->amount, 0, ',', '.') }} · {{ $tx->created_at->timezone('Asia/Makassar')->format('d M Y H:i') }} WITA
+                    </div>
                 </div>
-                @if($tx->status === 'pending')
-                    <div class="flex gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase {{ $tx->status === 'approved' ? 'bg-emerald-50 text-emerald-700' : ($tx->status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-100 text-amber-800') }}">
+                        {{ $tx->status }}
+                    </span>
+                    @if($tx->status === 'pending')
                         <form method="POST" action="{{ route('admin.payments.verify', $tx->id) }}">
                             @csrf @method('PATCH')
                             <input type="hidden" name="decision" value="approved">
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">✓ Setujui & Aktifkan</button>
+                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">✓ Setujui</button>
                         </form>
                         <form method="POST" action="{{ route('admin.payments.verify', $tx->id) }}">
                             @csrf @method('PATCH')
                             <input type="hidden" name="decision" value="rejected">
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">✕ Tolak</button>
+                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold transition">✕ Tolak</button>
                         </form>
-                    </div>
-                @endif
+                    @endif
+                </div>
             </div>
         @empty
-            <p class="text-xs text-slate-500">Tidak ada transaksi pembayaran.</p>
+            <div class="py-10 text-center border-2 border-dashed border-slate-200 rounded-2xl">
+                <p class="text-sm font-bold text-slate-700">Belum ada transaksi membership</p>
+                <p class="text-xs text-slate-400 mt-1">Transaksi yang dikirim murid akan muncul di sini untuk diverifikasi.</p>
+            </div>
         @endforelse
     </div>
 
-    <div class="grid lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-            <h3 class="text-base font-extrabold text-slate-900 mb-4">Daftarkan Murid ke Les (Enrollment)</h3>
-            <form method="POST" action="{{ route('admin.enrollments.store') }}" class="space-y-3 text-xs">
-                @csrf
-                <select name="user_id" class="w-full px-3 py-2 rounded-xl border border-slate-200">
-                    @foreach($students as $s) <option value="{{ $s->id }}">{{ $s->name }} ({{ $s->email }})</option> @endforeach
-                </select>
-                <select name="program_id" class="w-full px-3 py-2 rounded-xl border border-slate-200">
-                    @foreach($programs as $p) <option value="{{ $p->id }}">{{ $p->title }}</option> @endforeach
-                </select>
-                <select name="tutor_id" class="w-full px-3 py-2 rounded-xl border border-slate-200">
-                    <option value="">-- Pilih Tutor --</option>
-                    @foreach($tutors as $t) <option value="{{ $t->id }}">{{ $t->name }}</option> @endforeach
-                </select>
-                <input type="hidden" name="class_type" value="private">
-                <button type="submit" class="px-4 py-2 rounded-xl bg-[#F96B27] text-white font-bold">Buat Enrollment</button>
-            </form>
+    <!-- TAB 2: ENROLLMENT & JADWAL WITA -->
+    <div x-show="tab === 'enrollments'" x-cloak class="space-y-6">
+        <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Form Enrollment -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+                <h3 class="text-base font-extrabold text-slate-900 mb-1">Daftarkan Murid ke Les (Enrollment)</h3>
+                <p class="text-xs text-slate-500 mb-4">Tetapkan murid ke program dan tutor pembimbing.</p>
+                <form method="POST" action="{{ route('admin.enrollments.store') }}" class="space-y-3 text-xs">
+                    @csrf
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Murid (Student)</label>
+                        <select name="user_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#F96B27] focus:outline-none">
+                            @foreach($students as $s) <option value="{{ $s->id }}">{{ $s->name }} ({{ $s->email }})</option> @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Program</label>
+                        <select name="program_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#F96B27] focus:outline-none">
+                            @foreach($programs as $p) <option value="{{ $p->id }}">{{ $p->title }}</option> @endforeach
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Tutor</label>
+                            <select name="tutor_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                                <option value="">-- Pilih Tutor --</option>
+                                @foreach($tutors as $t) <option value="{{ $t->id }}">{{ $t->name }}</option> @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Jenis Kelas</label>
+                            <select name="class_type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                                <option value="private">Privat</option>
+                                <option value="group">Kelompok</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-white font-bold transition">
+                        + Buat Enrollment
+                    </button>
+                </form>
+            </div>
+
+            <!-- Form Jadwal WITA -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+                <h3 class="text-base font-extrabold text-slate-900 mb-1">Tambah Slot Jadwal Publik (WITA)</h3>
+                <p class="text-xs text-slate-500 mb-4">Slot berstatus Tersedia dapat diklik calon murid menuju WhatsApp.</p>
+                <form method="POST" action="{{ route('admin.slots.store') }}" class="grid grid-cols-2 gap-3 text-xs">
+                    @csrf
+                    <div class="col-span-2">
+                        <label class="block font-bold text-slate-700 mb-1">Program (Opsional)</label>
+                        <select name="program_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <option value="">Konsultasi / Les Umum</option>
+                            @foreach($programs as $p) <option value="{{ $p->id }}">{{ $p->title }}</option> @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Hari</label>
+                        <select name="day_of_week" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                            @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $d) <option value="{{ $d }}">{{ $d }}</option> @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Status Awal</label>
+                        <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                            <option value="available">Tersedia</option>
+                            <option value="booked">Terisi</option>
+                            <option value="closed">Tidak dibuka</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Mulai (WITA)</label>
+                        <input type="time" name="start_time" value="19:00" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50" required />
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Selesai (WITA)</label>
+                        <input type="time" name="end_time" value="20:30" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50" required />
+                    </div>
+                    <input type="hidden" name="class_mode" value="private">
+                    <button type="submit" class="col-span-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold transition">
+                        + Tambah Slot WITA
+                    </button>
+                </form>
+            </div>
         </div>
 
-        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-            <h3 class="text-base font-extrabold text-slate-900 mb-4">Kelola Slot Jadwal Publik (WITA)</h3>
-            <form method="POST" action="{{ route('admin.slots.store') }}" class="grid grid-cols-2 gap-2.5 text-xs mb-4">
-                @csrf
-                <select name="day_of_week" class="px-3 py-2 rounded-xl border border-slate-200">
-                    @foreach(['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $d) <option value="{{ $d }}">{{ $d }}</option> @endforeach
-                </select>
-                <select name="status" class="px-3 py-2 rounded-xl border border-slate-200">
-                    <option value="available">Tersedia</option>
-                    <option value="booked">Terisi</option>
-                    <option value="closed">Tidak dibuka</option>
-                </select>
-                <input type="time" name="start_time" value="19:00" class="px-3 py-2 rounded-xl border border-slate-200" required />
-                <input type="time" name="end_time" value="20:30" class="px-3 py-2 rounded-xl border border-slate-200" required />
-                <input type="hidden" name="class_mode" value="private">
-                <button type="submit" class="col-span-2 py-2 rounded-xl bg-slate-900 text-white font-bold">+ Tambah Slot WITA</button>
+        <!-- Daftar Enrollment & Perpanjangan Manual -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm overflow-x-auto">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Daftar Enrollment Aktif & Perpanjangan Manual</h3>
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                        <th class="py-2.5 px-3">Murid</th>
+                        <th class="py-2.5 px-3">Program</th>
+                        <th class="py-2.5 px-3">Tutor</th>
+                        <th class="py-2.5 px-3">Status</th>
+                        <th class="py-2.5 px-3">Batas Akses (WITA)</th>
+                        <th class="py-2.5 px-3 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach($enrollments as $enr)
+                        <tr>
+                            <td class="py-3 px-3 font-bold text-slate-900">{{ $enr->user->name }}</td>
+                            <td class="py-3 px-3">{{ $enr->program->title }}</td>
+                            <td class="py-3 px-3 text-slate-500">{{ $enr->tutor?->name ?? '-' }}</td>
+                            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold uppercase">{{ $enr->status }}</span></td>
+                            <td class="py-3 px-3">{{ ($enr->manual_extension_until ?? $enr->access_expires_at)?->timezone('Asia/Makassar')->format('d M Y') ?? 'Aktif selama les' }}</td>
+                            <td class="py-3 px-3 text-right">
+                                <button type="button" @click="extendModalId = {{ $enr->id }}; extendStudentName = '{{ addslashes($enr->user->name) }}'"
+                                    class="px-2.5 py-1 rounded-lg bg-orange-50 text-[#F96B27] font-bold hover:bg-orange-100">
+                                    Perpanjang Manual
+                                </button>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Daftar Slot Jadwal -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm overflow-x-auto">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Daftar Slot Jadwal Publik (WITA)</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                @foreach($scheduleSlots as $slot)
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-slate-900">{{ $slot->day_of_week }}, {{ substr($slot->start_time, 0, 5) }}–{{ substr($slot->end_time, 0, 5) }} WITA</div>
+                            <div class="text-slate-500">{{ $slot->program?->title ?? 'Umum' }}</div>
+                        </div>
+                        <form method="POST" action="{{ route('admin.slots.update', $slot->id) }}">
+                            @csrf @method('PATCH')
+                            <select name="status" onchange="this.form.submit()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-bold">
+                                <option value="available" @selected($slot->status === 'available')>Tersedia</option>
+                                <option value="booked" @selected($slot->status === 'booked')>Terisi</option>
+                                <option value="closed" @selected($slot->status === 'closed')>Tidak dibuka</option>
+                            </select>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Perpanjangan Manual -->
+    <div x-show="extendModalId" x-cloak class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-xl">
+            <h3 class="text-base font-extrabold text-slate-900">Perpanjang Akses: <span x-text="extendStudentName"></span></h3>
+            <p class="text-xs text-slate-500 mt-1">Alasan perpanjangan wajib diisi dan dicatat di Audit Log.</p>
+            <form :action="'/admin/enrollments/' + extendModalId + '/extend'" method="POST" class="mt-4 space-y-3 text-xs">
+                @csrf @method('PATCH')
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Berlaku Sampai (Tanggal WITA)</label>
+                    <input type="date" name="manual_extension_until" required class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Alasan Perpanjangan</label>
+                    <textarea name="extension_reason" rows="2" required placeholder="Contoh: Tambahan waktu persiapan ujian akhir" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="extendModalId = null" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#F96B27] text-white font-bold">Simpan Perpanjangan</button>
+                </div>
             </form>
         </div>
     </div>
 
-    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-        <h3 class="text-base font-extrabold text-slate-900 mb-4">Pengaturan WhatsApp Bisnis, Rekening & Landing Page</h3>
-        <form method="POST" action="{{ route('admin.settings.update') }}" class="grid sm:grid-cols-2 gap-4 text-xs">
-            @csrf
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Nomor WhatsApp Resmi (628xxxx)</label>
-                <input type="text" name="whatsapp_business_number" value="{{ $settings['whatsapp_business_number'] }}" placeholder="6281234567890" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+    <!-- TAB 3: PROGRAM & KURIKULUM -->
+    <div x-show="tab === 'programs'" x-cloak class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Daftar Program CStation</h3>
+            <div class="space-y-3">
+                @foreach($programs as $prog)
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs">
+                        <div>
+                            <span class="px-2 py-0.5 rounded-full bg-orange-100 text-[#F96B27] font-bold">{{ $prog->category_label }}</span>
+                            <div class="font-extrabold text-sm text-slate-900 mt-1">{{ $prog->title }}</div>
+                            <div class="text-slate-500">{{ $prog->price_display ?: 'Hubungi Admin' }}</div>
+                        </div>
+                        <form method="POST" action="{{ route('admin.programs.update', $prog->id) }}" class="flex items-center gap-2">
+                            @csrf @method('PATCH')
+                            <select name="status" onchange="this.form.submit()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-bold">
+                                <option value="published" @selected($prog->status === 'published')>Published</option>
+                                <option value="coming_soon" @selected($prog->status === 'coming_soon')>Segera Hadir</option>
+                                <option value="draft" @selected($prog->status === 'draft')>Draft</option>
+                                <option value="archived" @selected($prog->status === 'archived')>Archived</option>
+                            </select>
+                        </form>
+                    </div>
+                @endforeach
             </div>
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Info Rekening Transfer Manual</label>
-                <input type="text" name="bank_transfer_info" value="{{ $settings['bank_transfer_info'] }}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Tambah Program Baru</h3>
+            <form method="POST" action="{{ route('admin.programs.store') }}" class="space-y-3 text-xs">
+                @csrf
+                <input type="text" name="title" placeholder="Nama Program" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input type="text" name="slug" placeholder="slug-program" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input type="text" name="category_label" placeholder="Kategori (Akuntansi/Perpajakan/Excel)" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input type="text" name="subtitle" placeholder="Deskripsi singkat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input type="text" name="price_display" placeholder="Info Harga (mis. Mulai Rp 150.000/bln)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <select name="status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+                    <option value="published">Published</option>
+                    <option value="coming_soon">Segera Hadir</option>
+                    <option value="draft">Draft</option>
+                </select>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#F96B27] text-white font-bold">+ Tambah Program</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TAB 4: USER & ROLE -->
+    <div x-show="tab === 'users'" x-cloak class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm overflow-x-auto">
+        <h3 class="text-base font-extrabold text-slate-900 mb-1">Manajemen Akun & Role</h3>
+        <p class="text-xs text-slate-500 mb-4">Role Admin & Tutor hanya dapat diberikan melalui panel ini (tercatat di Audit Log).</p>
+        <table class="w-full text-left text-xs">
+            <thead>
+                <tr class="border-b border-slate-200 text-slate-400 uppercase">
+                    <th class="py-2.5 px-3">Nama</th>
+                    <th class="py-2.5 px-3">Email</th>
+                    <th class="py-2.5 px-3">Role</th>
+                    <th class="py-2.5 px-3">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach($users as $u)
+                    <tr>
+                        <td class="py-3 px-3 font-bold text-slate-900">{{ $u->name }}</td>
+                        <td class="py-3 px-3 text-slate-600">{{ $u->email }}</td>
+                        <td class="py-3 px-3">
+                            <form method="POST" action="{{ route('admin.users.role', $u->id) }}">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="is_active" value="{{ $u->is_active ? 1 : 0 }}">
+                                <select name="role" onchange="this.form.submit()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-bold">
+                                    <option value="student" @selected($u->role === 'student')>student</option>
+                                    <option value="tutor" @selected($u->role === 'tutor')>tutor</option>
+                                    <option value="admin" @selected($u->role === 'admin')>admin</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="px-2 py-0.5 rounded-full font-bold {{ $u->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">
+                                {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    <!-- TAB 5: PENGATURAN & AUDIT LOG -->
+    <div x-show="tab === 'settings'" x-cloak class="space-y-6">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Pengaturan WhatsApp Bisnis, Rekening & Landing Page</h3>
+            <form method="POST" action="{{ route('admin.settings.update') }}" class="grid sm:grid-cols-2 gap-4 text-xs">
+                @csrf
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Nomor WhatsApp Resmi (628xxxx)</label>
+                    <input type="text" name="whatsapp_business_number" value="{{ $settings['whatsapp_business_number'] }}" placeholder="6281234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#F96B27] focus:outline-none" />
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Info Rekening Transfer Manual</label>
+                    <input type="text" name="bank_transfer_info" value="{{ $settings['bank_transfer_info'] }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#F96B27] focus:outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1.5">Judul Hero Landing Page</label>
+                    <input type="text" name="hero_title" value="{{ $settings['hero_title'] }}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#F96B27] focus:outline-none" />
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1.5">Sub-judul Hero Landing Page</label>
+                    <textarea name="hero_subtitle" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#F96B27] focus:outline-none">{{ $settings['hero_subtitle'] }}</textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-white font-bold transition">
+                        Simpan Pengaturan
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+            <h3 class="text-base font-extrabold text-slate-900 mb-4">Audit Log Aktivitas Penting</h3>
+            <div class="space-y-2 text-xs">
+                @forelse($auditLogs as $log)
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div>
+                            <span class="font-bold text-slate-900">{{ $log->action }}</span>
+                            <span class="text-slate-500">· {{ $log->target_type }} #{{ $log->target_id }}</span>
+                            @if($log->reason) <span class="text-slate-600">({{ $log->reason }})</span> @endif
+                        </div>
+                        <div class="text-slate-400">
+                            {{ $log->actor?->name ?? 'System' }} · {{ $log->created_at?->timezone('Asia/Makassar')->format('d M Y H:i') }} WITA
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-slate-500">Belum ada audit log tercatat.</p>
+                @endforelse
             </div>
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Judul Hero Landing Page</label>
-                <input type="text" name="hero_title" value="{{ $settings['hero_title'] }}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-                <label class="block font-bold text-slate-700 mb-1">Sub-judul Hero</label>
-                <input type="text" name="hero_subtitle" value="{{ $settings['hero_subtitle'] }}" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-            </div>
-            <div class="sm:col-span-2">
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#F96B27] text-white font-bold">Simpan Pengaturan</button>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 @endsection

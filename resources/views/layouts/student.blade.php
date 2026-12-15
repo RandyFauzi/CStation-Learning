@@ -31,34 +31,44 @@
 
             <nav class="space-y-1 text-sm font-semibold">
                 <a href="{{ route('student.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('student.dashboard') ? 'bg-orange-50 text-[#F96B27]' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                     <span>Dashboard</span>
                 </a>
                 <a href="{{ route('student.library') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('student.library') ? 'bg-orange-50 text-[#F96B27]' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                     <span>Library Program</span>
                 </a>
                 <a href="{{ route('student.bookmarks') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('student.bookmarks') ? 'bg-orange-50 text-[#F96B27]' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                     <span>Bookmarks</span>
                 </a>
                 <a href="{{ route('student.downloads') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('student.downloads') ? 'bg-orange-50 text-[#F96B27]' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span>Downloads</span>
                 </a>
                 <a href="{{ route('student.assessments') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('student.assessments') ? 'bg-orange-50 text-[#F96B27]' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                     <span>Tugas & Bank Soal</span>
                 </a>
                 <a href="{{ route('student.memberships') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('student.memberships') ? 'bg-orange-50 text-[#F96B27]' : 'text-slate-600 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                     <span>Membership</span>
                 </a>
 
                 @if(in_array(auth()->user()->role, ['tutor', 'admin']))
-                    <a href="{{ route('tutor.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-indigo-600 hover:bg-indigo-50 transition mt-3">
-                        <span>Panel Tutor</span>
-                    </a>
+                    <div class="pt-3 mt-3 border-t border-slate-100">
+                        <a href="{{ route('tutor.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('tutor.*') ? 'bg-indigo-50 text-indigo-700' : 'text-indigo-600 hover:bg-indigo-50' }}">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span>Panel Tutor</span>
+                        </a>
                 @endif
 
                 @if(auth()->user()->role === 'admin')
-                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-700 hover:bg-emerald-50 transition">
-                        <span>Panel Admin</span>
-                    </a>
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.*') ? 'bg-emerald-50 text-emerald-800' : 'text-emerald-700 hover:bg-emerald-50' }}">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span>Panel Admin</span>
+                        </a>
+                    </div>
                 @endif
             </nav>
 

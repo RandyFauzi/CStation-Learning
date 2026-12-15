@@ -100,7 +100,7 @@ class AdminDashboardController extends Controller
 
         DB::transaction(function () use ($request, $data, $slug) {
             $planPrice = $data['plan_price'] ?? null;
-            $priceDisplay = $data['price_display'] ?: ($planPrice ? 'Rp ' . number_format((float) $planPrice, 0, ',', '.') . '/bln' : 'Hubungi Admin');
+            $priceDisplay = ($data['price_display'] ?? null) ?: ($planPrice ? 'Rp ' . number_format((float) $planPrice, 0, ',', '.') . '/bln' : 'Hubungi Admin');
 
             $program = Program::create([
                 'title' => $data['title'],

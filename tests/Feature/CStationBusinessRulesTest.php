@@ -157,4 +157,34 @@ class CStationBusinessRulesTest extends TestCase
         $this->actingAs($student)->get('/memberships')->assertStatus(200)->assertSee('Akuntansi Dasar')->assertSee('Rp 149.000');
         $this->actingAs($admin)->get('/admin')->assertStatus(200)->assertSee('Panel Admin')->assertSee('Panel Tutor');
     }
+
+    public function test_admin_can_create_update_and_add_meeting_to_program(): void
+    {
+        $admin = User::where('email', 'admin@cstation.id')->firstOrFail();
+
+        $this->actingAs($admin)->post('/admin/programs', [
+            'title' => 'Audit Dasar',
+            'category_label' => 'Akuntansi',
+            'plan_price' => 210000,
+            'status' => 'published',
+        ])->assertRedirect();
+
+        $program = Program::where('slug', 'audit-dasar')->firstOrFail();
+        $this->assertDatabaseHas('membership_plans', ['program_id' => $program->id, 'price' => 210000]);
+
+        $this->actingAs($admin)->patch("/admin/programs/{$program->id}", [
+            'title' => 'Audit Keuangan Dasar',
+            'status' => 'published',
+            'plan_price' => 225000,
+        ])->assertRedirect();
+
+        $this->assertSame('Audit Keuangan Dasar', $program->fresh()->title);
+
+        $this->actingAs($admin)->post("/admin/programs/{$program->id}/meetings", [
+            'title' => 'Pertemuan 01 · Pengantar Audit',
+            'is_free_preview' => true,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('modules', ['title' => 'Pertemuan 01 · Pengantar Audit']);
+    }
 }

@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Lesson;
+use App\Models\MembershipPlan;
+use App\Models\Module;
 use App\Models\PaymentTransaction;
 use App\Models\Program;
 use App\Models\ProgramSubscription;
@@ -16,6 +20,8 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
@@ -31,7 +37,7 @@ class AdminDashboardController extends Controller
                 'active_subscriptions' => ProgramSubscription::where('status', 'active')->where('expires_at', '>=', now())->count(),
                 'pending_payments' => PaymentTransaction::where('status', 'pending')->count(),
             ],
-            'programs' => Program::with('membershipPlans')->orderBy('sort_order')->get(),
+            'programs' => Program::with(['membershipPlans', 'courses.modules.lessons'])->orderBy('sort_order')->get(),
             'users' => User::select('id', 'name', 'email', 'role', 'is_active', 'created_at')->latest()->limit(50)->get(),
             'tutors' => User::where('role', 'tutor')->select('id', 'name', 'email')->get(),
             'students' => User::where('role', 'student')->select('id', 'name', 'email')->get(),
@@ -75,14 +81,66 @@ class AdminDashboardController extends Controller
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:191'],
-            'slug' => ['required', 'string', 'max:210', 'unique:programs,slug'],
+            'slug' => ['nullable', 'string', 'max:210', 'unique:programs,slug'],
             'category_label' => ['required', 'string', 'max:80'],
             'subtitle' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'target_audience' => ['nullable', 'string', 'max:255'],
+            'level' => ['nullable', 'in:beginner,intermediate,advanced,all_levels'],
+            'session_count_info' => ['nullable', 'string', 'max:100'],
             'price_display' => ['nullable', 'string', 'max:120'],
+            'plan_price' => ['nullable', 'numeric', 'min:0'],
             'status' => ['required', 'in:draft,published,coming_soon,archived'],
         ]);
 
-        Program::create($data);
+        $slug = filled($data['slug'] ?? null) ? Str::slug($data['slug']) : Str::slug($data['title']);
+        if (Program::where('slug', $slug)->exists()) {
+            $slug .= '-' . Str::lower(Str::random(4));
+        }
+
+        DB::transaction(function () use ($request, $data, $slug) {
+            $planPrice = $data['plan_price'] ?? null;
+            $priceDisplay = $data['price_display'] ?: ($planPrice ? 'Rp ' . number_format((float) $planPrice, 0, ',', '.') . '/bln' : 'Hubungi Admin');
+
+            $program = Program::create([
+                'title' => $data['title'],
+                'slug' => $slug,
+                'category_label' => $data['category_label'],
+                'subtitle' => $data['subtitle'] ?? null,
+                'description' => $data['description'] ?? null,
+                'target_audience' => $data['target_audience'] ?? null,
+                'level' => $data['level'] ?? 'all_levels',
+                'session_count_info' => $data['session_count_info'] ?? null,
+                'price_display' => $priceDisplay,
+                'status' => $data['status'],
+                'delivery_modes' => ['private', 'group', 'self_paced'],
+                'sort_order' => (Program::max('sort_order') ?? 0) + 1,
+            ]);
+
+            if ($planPrice !== null && $planPrice !== '') {
+                MembershipPlan::create([
+                    'program_id' => $program->id,
+                    'name' => 'Membership Mandiri ' . $program->title . ' (1 Bulan)',
+                    'slug' => 'membership-' . $program->slug . '-1-bulan',
+                    'description' => 'Akses penuh video rekaman, modul PDF, file latihan, dan bank soal untuk program ' . $program->title . ' selama 1 bulan.',
+                    'price' => $planPrice,
+                    'duration_months' => 1,
+                    'is_active' => true,
+                ]);
+            }
+
+            Course::create([
+                'program_id' => $program->id,
+                'title' => 'Kurikulum ' . $program->title,
+                'slug' => 'kurikulum-' . $program->slug,
+                'description' => $program->description ?? $program->subtitle,
+                'is_sequential' => true,
+                'status' => 'published',
+                'sort_order' => 1,
+            ]);
+
+            AuditService::log($request->user()->id, 'program_created', 'Program', $program->id, null, ['title' => $program->title], $request);
+        });
 
         return back()->with('success', 'Program baru berhasil ditambahkan.');
     }
@@ -90,13 +148,97 @@ class AdminDashboardController extends Controller
     public function updateProgramStatus(Request $request, Program $program): RedirectResponse
     {
         $data = $request->validate([
-            'status' => ['required', 'in:draft,published,coming_soon,archived'],
+            'title' => ['sometimes', 'required', 'string', 'max:191'],
+            'slug' => ['sometimes', 'required', 'string', 'max:210', Rule::unique('programs', 'slug')->ignore($program->id)],
+            'category_label' => ['sometimes', 'required', 'string', 'max:80'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'target_audience' => ['nullable', 'string', 'max:255'],
+            'level' => ['sometimes', 'in:beginner,intermediate,advanced,all_levels'],
+            'session_count_info' => ['nullable', 'string', 'max:100'],
             'price_display' => ['nullable', 'string', 'max:120'],
+            'plan_price' => ['nullable', 'numeric', 'min:0'],
+            'status' => ['required', 'in:draft,published,coming_soon,archived'],
         ]);
 
-        $program->update($data);
+        DB::transaction(function () use ($request, $program, $data) {
+            $planPrice = $data['plan_price'] ?? null;
+            unset($data['plan_price']);
 
-        return back()->with('success', 'Status program diperbarui.');
+            if ($planPrice !== null && $planPrice !== '' && empty($data['price_display'])) {
+                $data['price_display'] = 'Rp ' . number_format((float) $planPrice, 0, ',', '.') . '/bln';
+            }
+
+            $program->update($data);
+
+            if ($planPrice !== null && $planPrice !== '') {
+                $plan = $program->membershipPlans()->first();
+                if ($plan) {
+                    $plan->update(['price' => $planPrice]);
+                } else {
+                    MembershipPlan::create([
+                        'program_id' => $program->id,
+                        'name' => 'Membership Mandiri ' . $program->title . ' (1 Bulan)',
+                        'slug' => 'membership-' . $program->slug . '-1-bulan',
+                        'price' => $planPrice,
+                        'duration_months' => 1,
+                        'is_active' => true,
+                    ]);
+                }
+            }
+
+            AuditService::log($request->user()->id, 'program_updated', 'Program', $program->id, null, ['title' => $program->title], $request);
+        });
+
+        return back()->with('success', 'Program berhasil diperbarui.');
+    }
+
+    public function destroyProgram(Request $request, Program $program): RedirectResponse
+    {
+        AuditService::log($request->user()->id, 'program_deleted', 'Program', $program->id, 'Deleted from Admin panel', ['title' => $program->title], $request);
+        $program->delete();
+
+        return back()->with('success', 'Program berhasil dihapus.');
+    }
+
+    public function storeMeeting(Request $request, Program $program): RedirectResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:191'],
+            'article_body' => ['nullable', 'string'],
+            'is_free_preview' => ['nullable', 'boolean'],
+        ]);
+
+        $course = $program->courses()->first() ?? Course::create([
+            'program_id' => $program->id,
+            'title' => 'Kurikulum ' . $program->title,
+            'slug' => 'kurikulum-' . $program->slug,
+            'is_sequential' => true,
+            'status' => 'published',
+            'sort_order' => 1,
+        ]);
+
+        $nextOrder = ($course->modules()->max('sort_order') ?? 0) + 1;
+        $module = Module::create([
+            'course_id' => $course->id,
+            'title' => $data['title'],
+            'sort_order' => $nextOrder,
+            'is_published' => true,
+        ]);
+
+        Lesson::create([
+            'module_id' => $module->id,
+            'title' => $data['title'],
+            'slug' => Str::slug($data['title']) . '-' . Str::lower(Str::random(3)),
+            'content_type' => 'video',
+            'article_body' => $data['article_body'] ?? null,
+            'duration_seconds' => 900,
+            'sort_order' => 1,
+            'is_free_preview' => (bool) ($data['is_free_preview'] ?? false),
+            'is_published' => true,
+        ]);
+
+        return back()->with('success', 'Pertemuan baru berhasil ditambahkan ke silabus ' . $program->title . '.');
     }
 
     public function storeEnrollment(Request $request): RedirectResponse

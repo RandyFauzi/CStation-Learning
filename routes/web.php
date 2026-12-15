@@ -72,6 +72,8 @@ Route::middleware(['auth', 'portal.nav', 'role:admin'])->prefix('admin')->name('
     Route::patch('/users/{user}/role', [AdminDashboardController::class, 'updateUserRole'])->name('users.role');
     Route::post('/programs', [AdminDashboardController::class, 'storeProgram'])->name('programs.store');
     Route::patch('/programs/{program}', [AdminDashboardController::class, 'updateProgramStatus'])->name('programs.update');
+    Route::delete('/programs/{program}', [AdminDashboardController::class, 'destroyProgram'])->name('programs.destroy');
+    Route::post('/programs/{program}/meetings', [AdminDashboardController::class, 'storeMeeting'])->name('programs.meetings.store');
     Route::post('/enrollments', [AdminDashboardController::class, 'storeEnrollment'])->name('enrollments.store');
     Route::patch('/enrollments/{enrollment}/extend', [AdminDashboardController::class, 'extendEnrollment'])->name('enrollments.extend');
     Route::post('/schedule-slots', [AdminDashboardController::class, 'storeScheduleSlot'])->name('slots.store');

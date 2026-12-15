@@ -80,6 +80,7 @@
     @php
         $illustrationMap = [
             'akuntansi-dasar' => ['file' => 'accounting-basic.webp', 'glow' => 'bg-[#EFE5FD]', 'pill' => 'bg-[#EFE5FD] text-[#6B3FA0]'],
+            'akuntansi-perusahaan-dagang' => ['file' => 'financial-accounting.webp', 'glow' => 'bg-[#FCE7DF]', 'pill' => 'bg-[#FCE7DF] text-[#9A3412]'],
             'akuntansi-keuangan' => ['file' => 'financial-accounting.webp', 'glow' => 'bg-[#FCE7DF]', 'pill' => 'bg-[#EFE5FD] text-[#6B3FA0]'],
             'pajak-dasar' => ['file' => 'tax-basic.webp', 'glow' => 'bg-[#E5F5E9]', 'pill' => 'bg-[#E5F5E9] text-[#166534]'],
             'akuntansi-perpajakan' => ['file' => 'tax-accounting.webp', 'glow' => 'bg-[#EFE5FD]', 'pill' => 'bg-[#E0F4E5] text-[#166534]'],

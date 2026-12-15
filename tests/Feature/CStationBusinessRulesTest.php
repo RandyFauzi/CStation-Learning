@@ -147,4 +147,14 @@ class CStationBusinessRulesTest extends TestCase
             'provider_user_id' => 'google-uid-123',
         ]);
     }
+
+    public function test_authenticated_portals_render_branded_sidebar_navigation(): void
+    {
+        $student = User::where('email', 'alexandra@cstation.id')->firstOrFail();
+        $admin = User::where('email', 'admin@cstation.id')->firstOrFail();
+
+        $this->actingAs($student)->get('/dashboard')->assertStatus(200)->assertSee('Pembelajaran')->assertDontSee('Panel Admin');
+        $this->actingAs($student)->get('/memberships')->assertStatus(200);
+        $this->actingAs($admin)->get('/admin')->assertStatus(200)->assertSee('Panel Admin')->assertSee('Panel Tutor');
+    }
 }

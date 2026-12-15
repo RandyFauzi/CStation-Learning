@@ -39,7 +39,7 @@ Route::get('/media/resources/{resource}/download', [MediaController::class, 'dow
     ->name('media.resource.download');
 
 // Student Portal Routes (Training Library Style)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'portal.nav'])->group(function () {
     Route::get('/dashboard', [StudentPortalController::class, 'dashboard'])->name('student.dashboard');
     Route::get('/library', [StudentPortalController::class, 'library'])->name('student.library');
     Route::get('/learn/{program:slug}/{lesson:slug}', [StudentPortalController::class, 'learn'])->name('student.learn');
@@ -59,7 +59,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Tutor Routes
-Route::middleware(['auth', 'role:tutor,admin'])->prefix('tutor')->name('tutor.')->group(function () {
+Route::middleware(['auth', 'portal.nav', 'role:tutor,admin'])->prefix('tutor')->name('tutor.')->group(function () {
     Route::get('/', [TutorDashboardController::class, 'index'])->name('dashboard');
     Route::post('/assignments', [TutorDashboardController::class, 'storeAssignment'])->name('assignments.store');
     Route::patch('/sessions/{session}/status', [TutorDashboardController::class, 'updateSessionStatus'])->name('sessions.status');
@@ -67,7 +67,7 @@ Route::middleware(['auth', 'role:tutor,admin'])->prefix('tutor')->name('tutor.')
 });
 
 // Admin Routes
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'portal.nav', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::patch('/users/{user}/role', [AdminDashboardController::class, 'updateUserRole'])->name('users.role');
     Route::post('/programs', [AdminDashboardController::class, 'storeProgram'])->name('programs.store');

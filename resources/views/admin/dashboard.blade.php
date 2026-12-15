@@ -41,19 +41,26 @@
         </div>
     </div>
 
-    <!-- 6 KPI Cards -->
+    <!-- 6 KPI Cards with Icons -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         @foreach([
-            ['label' => 'Students', 'val' => $stats['students'], 'bg' => 'bg-[#EFE5FD] text-[#6B3FA0]'],
-            ['label' => 'Tutors', 'val' => $stats['tutors'], 'bg' => 'bg-indigo-50 text-indigo-600'],
-            ['label' => 'Programs', 'val' => $stats['programs'], 'bg' => 'bg-[#FCE7DF] text-[#9A3412]'],
-            ['label' => 'Enrollments', 'val' => $stats['active_enrollments'], 'bg' => 'bg-[#E0F4E5] text-[#166534]'],
-            ['label' => 'Memberships', 'val' => $stats['active_subscriptions'], 'bg' => 'bg-sky-50 text-sky-600'],
-            ['label' => 'Pending Bayar', 'val' => $stats['pending_payments'], 'bg' => 'bg-[#FFF3CD] text-[#854D0E]'],
+            ['label' => 'Students', 'val' => $stats['students'], 'bg' => 'bg-[#EFE5FD] text-[#6B3FA0]', 'icon' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'],
+            ['label' => 'Tutors', 'val' => $stats['tutors'], 'bg' => 'bg-indigo-50 text-indigo-600', 'icon' => '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>'],
+            ['label' => 'Programs', 'val' => $stats['programs'], 'bg' => 'bg-[#FCE7DF] text-[#9A3412]', 'icon' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'],
+            ['label' => 'Enrollments', 'val' => $stats['active_enrollments'], 'bg' => 'bg-[#E0F4E5] text-[#166534]', 'icon' => '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
+            ['label' => 'Memberships', 'val' => $stats['active_subscriptions'], 'bg' => 'bg-sky-50 text-sky-600', 'icon' => '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>'],
+            ['label' => 'Pending Bayar', 'val' => $stats['pending_payments'], 'bg' => 'bg-[#FFF3CD] text-[#854D0E]', 'icon' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'],
         ] as $kpi)
-            <div class="bg-white rounded-2xl p-4 border border-[#E9E4EF]">
-                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold {{ $kpi['bg'] }}">{{ $kpi['label'] }}</span>
-                <div class="text-2xl font-extrabold text-[#201D29] mt-2">{{ $kpi['val'] }}</div>
+            <div class="bg-white rounded-2xl p-4 border border-[#E9E4EF] flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl {{ $kpi['bg'] }} flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        {!! $kpi['icon'] !!}
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[11px] font-semibold text-slate-500 truncate">{{ $kpi['label'] }}</div>
+                    <div class="text-xl font-extrabold text-[#201D29]">{{ $kpi['val'] }}</div>
+                </div>
             </div>
         @endforeach
     </div>

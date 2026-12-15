@@ -3,37 +3,25 @@
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
-use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
 use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 class TutorDashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): View
     {
         $tutor = $request->user();
 
-        // Tutor only sees assigned enrollments & students.
         $enrollments = Enrollment::query()
             ->where('tutor_id', $tutor->id)
             ->with(['user:id,name,email', 'program:id,title', 'sessions'])
             ->latest()
-            ->get()
-            ->map(fn (Enrollment $e) => [
-                'id' => $e->id,
-                'student' => $e->user,
-                'program' => $e->program,
-                'class_type' => $e->class_type,
-                'status' => $e->status,
-                'access_expires_at_wita' => $e->access_expires_at?->timezone('Asia/Makassar')->format('d M Y'),
-                'sessions' => $e->sessions,
-            ]);
+            ->get();
 
         $submissions = AssignmentSubmission::query()
             ->whereHas('assignment', fn ($q) => $q->where('tutor_id', $tutor->id))
@@ -41,7 +29,7 @@ class TutorDashboardController extends Controller
             ->latest('submitted_at')
             ->get();
 
-        return Inertia::render('Tutor/Dashboard', [
+        return view('tutor.dashboard', [
             'enrollments' => $enrollments,
             'submissions' => $submissions,
         ]);
@@ -63,7 +51,6 @@ class TutorDashboardController extends Controller
             'completed_at' => $data['status'] === 'completed' ? now() : $session->completed_at,
         ]);
 
-        // Recalculate 1-calendar-month expiry from latest Completed session (Cancelled/Rescheduled ignored).
         $session->enrollment->recalculateExpiryFromSessions();
 
         AuditService::log(

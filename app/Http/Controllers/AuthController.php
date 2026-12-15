@@ -12,14 +12,13 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): Response
+    public function showLogin(): View
     {
-        return Inertia::render('Auth/Login');
+        return view('auth.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -59,9 +58,9 @@ class AuthController extends Controller
         };
     }
 
-    public function showRegister(): Response
+    public function showRegister(): View
     {
-        return Inertia::render('Auth/Register');
+        return view('auth.register');
     }
 
     public function register(Request $request): RedirectResponse

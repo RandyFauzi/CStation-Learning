@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
-use App\Models\Course;
 use App\Models\LearningResource;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
@@ -20,25 +19,22 @@ use App\Models\QuizAttempt;
 use App\Models\SiteSetting;
 use App\Models\VideoBookmark;
 use App\Services\ProgramAccessService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 class StudentPortalController extends Controller
 {
-    public function dashboard(Request $request, ProgramAccessService $accessService): Response
+    public function dashboard(Request $request, ProgramAccessService $accessService): View
     {
         $user = $request->user();
 
         $programs = Program::query()
             ->where('status', 'published')
-            ->with([
-                'courses.modules.lessons.video',
-                'courses.modules.lessons.resources',
-            ])
+            ->with(['courses.modules.lessons.video', 'courses.modules.lessons.resources'])
             ->orderBy('sort_order')
             ->get()
             ->map(function (Program $program) use ($user, $accessService) {
@@ -57,19 +53,16 @@ class StudentPortalController extends Controller
                     'category_label' => $program->category_label,
                     'total_lessons' => $lessonIds->count(),
                     'completed_lessons' => $completedCount,
-                    'progress_percent' => $lessonIds->count() > 0 ? (int) round(($completedCount / $lessonIds->count()) * 100) : 0,
                     'access' => $summary,
                 ];
             });
 
-        // Continue Watching (latest watched lesson)
         $latestProgress = LessonProgress::query()
             ->where('user_id', $user->id)
             ->with(['lesson.module.course.program'])
             ->orderByDesc('last_watched_at')
             ->first();
 
-        // Active Learning Path / Course for Right Panel
         $activeProgram = Program::query()
             ->where('status', 'published')
             ->with(['courses.modules.lessons.video', 'courses.modules.lessons.resources'])
@@ -79,7 +72,6 @@ class StudentPortalController extends Controller
         $activeCourse = $activeProgram?->courses->first();
         $moduleStatuses = $activeCourse ? $accessService->getModuleStatuses($user, $activeCourse) : [];
 
-        // Featured lesson for player (either continue watching or first free preview)
         $featuredLesson = $latestProgress?->lesson
             ?? $activeCourse?->modules->first()?->lessons->first();
 
@@ -91,14 +83,13 @@ class StudentPortalController extends Controller
                 ->get()
             : collect();
 
-        $recentProgress = LessonProgress::query()
+        $recentVideos = LessonProgress::query()
             ->where('user_id', $user->id)
             ->with(['lesson.module.course.program'])
             ->orderByDesc('last_watched_at')
             ->limit(5)
             ->get();
 
-        // Student Stats
         $totalWatchedSeconds = (int) LessonProgress::query()
             ->where('user_id', $user->id)
             ->sum('total_watched_seconds');
@@ -110,34 +101,15 @@ class StudentPortalController extends Controller
 
         $completedModulesCount = collect($moduleStatuses)->filter(fn ($s) => $s === 'completed')->count();
 
-        return Inertia::render('Student/Dashboard', [
+        return view('student.dashboard', [
             'programs' => $programs,
             'continueWatching' => $latestProgress,
-            'featuredLesson' => $featuredLesson ? [
-                'id' => $featuredLesson->id,
-                'title' => $featuredLesson->title,
-                'slug' => $featuredLesson->slug,
-                'duration_seconds' => $featuredLesson->duration_seconds,
-                'module_title' => $featuredLesson->module?->title,
-                'program_slug' => $featuredLesson->module?->course?->program?->slug,
-                'program_title' => $featuredLesson->module?->course?->program?->title,
-                'video_id' => $featuredLesson->video?->id,
-                'last_watched_seconds' => $latestProgress?->last_watched_seconds ?? 0,
-            ] : null,
+            'featuredLesson' => $featuredLesson,
             'bookmarks' => $bookmarks,
-            'recentVideos' => $recentProgress,
-            'activeCourse' => $activeCourse ? [
-                'id' => $activeCourse->id,
-                'title' => $activeCourse->title,
-                'program_title' => $activeProgram?->title,
-                'program_slug' => $activeProgram?->slug,
-                'modules' => $activeCourse->modules->map(fn ($mod) => [
-                    'id' => $mod->id,
-                    'title' => $mod->title,
-                    'status' => $moduleStatuses[$mod->id] ?? 'locked',
-                    'first_lesson_slug' => $mod->lessons->first()?->slug,
-                ]),
-            ] : null,
+            'recentVideos' => $recentVideos,
+            'activeCourse' => $activeCourse,
+            'activeProgram' => $activeProgram,
+            'moduleStatuses' => $moduleStatuses,
             'stats' => [
                 'videos_watched' => $videosWatched,
                 'hours_learned' => round($totalWatchedSeconds / 3600, 1),
@@ -147,7 +119,7 @@ class StudentPortalController extends Controller
         ]);
     }
 
-    public function library(Request $request, ProgramAccessService $accessService): Response
+    public function library(Request $request, ProgramAccessService $accessService): View
     {
         $user = $request->user();
         $programs = Program::query()
@@ -156,31 +128,18 @@ class StudentPortalController extends Controller
             ->orderBy('sort_order')
             ->get()
             ->map(function (Program $program) use ($user, $accessService) {
-                $summary = $accessService->getAccessSummary($user, $program);
-                $firstLesson = $program->courses->first()?->modules->first()?->lessons->first();
-
-                return [
-                    'id' => $program->id,
-                    'title' => $program->title,
-                    'slug' => $program->slug,
-                    'category_label' => $program->category_label,
-                    'subtitle' => $program->subtitle,
-                    'level' => $program->level,
-                    'access' => $summary,
-                    'first_lesson_slug' => $firstLesson?->slug,
-                ];
+                $program->access_summary = $accessService->getAccessSummary($user, $program);
+                $program->first_lesson_slug = $program->courses->first()?->modules->first()?->lessons->first()?->slug;
+                return $program;
             });
 
-        return Inertia::render('Student/Library', [
-            'programs' => $programs,
-        ]);
+        return view('student.library', ['programs' => $programs]);
     }
 
-    public function learn(Request $request, Program $program, Lesson $lesson, ProgramAccessService $accessService): Response
+    public function learn(Request $request, Program $program, Lesson $lesson, ProgramAccessService $accessService): View
     {
         $user = $request->user();
         $lesson->loadMissing(['module.course.program', 'video', 'resources']);
-
         abort_if($lesson->module->course->program_id !== $program->id, 404);
 
         $accessCheck = $accessService->canAccessLesson($user, $lesson);
@@ -198,7 +157,7 @@ class StudentPortalController extends Controller
             ->orderBy('timestamp_seconds')
             ->get();
 
-        return Inertia::render('Student/Learn', [
+        return view('student.learn', [
             'program' => $program,
             'course' => $course,
             'lesson' => $lesson,
@@ -210,7 +169,7 @@ class StudentPortalController extends Controller
         ]);
     }
 
-    public function saveProgress(Request $request, Lesson $lesson, ProgramAccessService $accessService): RedirectResponse
+    public function saveProgress(Request $request, Lesson $lesson, ProgramAccessService $accessService): RedirectResponse|JsonResponse
     {
         $check = $accessService->canAccessLesson($request->user(), $lesson);
         abort_unless($check['allowed'], 403);
@@ -242,7 +201,11 @@ class StudentPortalController extends Controller
         $progress->last_watched_at = now();
         $progress->save();
 
-        return back();
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'progress_percent' => $progress->progress_percent]);
+        }
+
+        return back()->with('success', 'Progres belajar disimpan.');
     }
 
     public function storeBookmark(Request $request, Lesson $lesson, ProgramAccessService $accessService): RedirectResponse
@@ -277,7 +240,7 @@ class StudentPortalController extends Controller
         return back()->with('success', 'Bookmark dihapus.');
     }
 
-    public function bookmarks(Request $request): Response
+    public function bookmarks(Request $request): View
     {
         $bookmarks = VideoBookmark::query()
             ->where('user_id', $request->user()->id)
@@ -285,12 +248,10 @@ class StudentPortalController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('Student/Bookmarks', [
-            'bookmarks' => $bookmarks,
-        ]);
+        return view('student.bookmarks', ['bookmarks' => $bookmarks]);
     }
 
-    public function downloads(Request $request, ProgramAccessService $accessService): Response
+    public function downloads(Request $request, ProgramAccessService $accessService): View
     {
         $user = $request->user();
         $resources = LearningResource::query()
@@ -299,12 +260,10 @@ class StudentPortalController extends Controller
             ->filter(fn (LearningResource $res) => $accessService->canAccessLesson($user, $res->lesson)['allowed'])
             ->values();
 
-        return Inertia::render('Student/Downloads', [
-            'resources' => $resources,
-        ]);
+        return view('student.downloads', ['resources' => $resources]);
     }
 
-    public function memberships(Request $request, ProgramAccessService $accessService): Response
+    public function memberships(Request $request, ProgramAccessService $accessService): View
     {
         $user = $request->user();
 
@@ -313,15 +272,8 @@ class StudentPortalController extends Controller
             ->with('program:id,title,slug,category_label')
             ->get()
             ->map(function (MembershipPlan $plan) use ($user, $accessService) {
-                return [
-                    'id' => $plan->id,
-                    'name' => $plan->name,
-                    'description' => $plan->description,
-                    'price' => $plan->price,
-                    'duration_months' => $plan->duration_months,
-                    'program' => $plan->program,
-                    'access' => $accessService->getAccessSummary($user, $plan->program),
-                ];
+                $plan->access_summary = $accessService->getAccessSummary($user, $plan->program);
+                return $plan;
             });
 
         $transactions = PaymentTransaction::query()
@@ -330,7 +282,7 @@ class StudentPortalController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('Student/Memberships', [
+        return view('student.memberships', [
             'plans' => $plans,
             'transactions' => $transactions,
             'bankTransferInfo' => SiteSetting::getValue('bank_transfer_info'),
@@ -356,7 +308,7 @@ class StudentPortalController extends Controller
                 'user_id' => $user->id,
                 'program_id' => $plan->program_id,
                 'membership_plan_id' => $plan->id,
-                'status' => 'pending', // Pending until Admin verifies
+                'status' => 'pending',
             ]);
 
             $transaction = PaymentTransaction::create([
@@ -386,7 +338,7 @@ class StudentPortalController extends Controller
         return back()->with('success', 'Bukti pembayaran berhasil dikirim. Menunggu verifikasi Admin sebelum akses membership aktif.');
     }
 
-    public function assessments(Request $request, ProgramAccessService $accessService): Response
+    public function assessments(Request $request, ProgramAccessService $accessService): View
     {
         $user = $request->user();
 
@@ -408,7 +360,7 @@ class StudentPortalController extends Controller
             ->filter(fn (QuestionBank $qb) => $accessService->hasProgramAccess($user, $qb->program))
             ->values();
 
-        return Inertia::render('Student/Assessments', [
+        return view('student.assessments', [
             'assignments' => $assignments,
             'questionBanks' => $questionBanks,
         ]);

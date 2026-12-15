@@ -2,40 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\MembershipPlan;
 use App\Models\Program;
 use App\Models\ScheduleSlot;
 use App\Models\SiteSetting;
 use App\Services\ProgramAccessService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 class PublicController extends Controller
 {
-    public function home(Request $request, WhatsAppService $whatsApp): Response
+    public function home(Request $request, WhatsAppService $whatsApp): View
     {
         $programs = Program::query()
             ->whereIn('status', ['published', 'coming_soon'])
             ->with(['membershipPlans' => fn ($q) => $q->where('is_active', true)])
             ->orderBy('sort_order')
             ->get()
-            ->map(fn (Program $program) => [
-                'id' => $program->id,
-                'title' => $program->title,
-                'slug' => $program->slug,
-                'category_label' => $program->category_label,
-                'subtitle' => $program->subtitle,
-                'level' => $program->level,
-                'delivery_modes' => $program->delivery_modes ?? [],
-                'price_display' => $program->price_display,
-                'status' => $program->status,
-                'whatsapp_url' => $whatsApp->buildProgramUrl($program, $request->user()?->name),
-                'membership_plan' => $program->membershipPlans->first(),
-            ]);
+            ->map(function (Program $program) use ($request, $whatsApp) {
+                $program->whatsapp_url = $whatsApp->buildProgramUrl($program, $request->user()?->name);
+                return $program;
+            });
 
-        return Inertia::render('Public/Home', [
+        return view('public.home', [
             'programs' => $programs,
             'hero' => [
                 'title' => SiteSetting::getValue('hero_title', 'Belajar Akuntansi & Pajak Tanpa Bingung.'),
@@ -44,7 +33,7 @@ class PublicController extends Controller
         ]);
     }
 
-    public function programs(Request $request, WhatsAppService $whatsApp): Response
+    public function programs(Request $request, WhatsAppService $whatsApp): View
     {
         $search = trim((string) $request->query('q', ''));
         $category = trim((string) $request->query('category', ''));
@@ -60,24 +49,12 @@ class PublicController extends Controller
             ->with(['membershipPlans' => fn ($q) => $q->where('is_active', true)])
             ->orderBy('sort_order')
             ->get()
-            ->map(fn (Program $program) => [
-                'id' => $program->id,
-                'title' => $program->title,
-                'slug' => $program->slug,
-                'category_label' => $program->category_label,
-                'subtitle' => $program->subtitle,
-                'target_audience' => $program->target_audience,
-                'level' => $program->level,
-                'delivery_modes' => $program->delivery_modes ?? [],
-                'session_count_info' => $program->session_count_info,
-                'duration_info' => $program->duration_info,
-                'price_display' => $program->price_display,
-                'status' => $program->status,
-                'whatsapp_url' => $whatsApp->buildProgramUrl($program, $request->user()?->name),
-                'membership_plan' => $program->membershipPlans->first(),
-            ]);
+            ->map(function (Program $program) use ($request, $whatsApp) {
+                $program->whatsapp_url = $whatsApp->buildProgramUrl($program, $request->user()?->name);
+                return $program;
+            });
 
-        return Inertia::render('Public/Programs', [
+        return view('public.programs', [
             'programs' => $programs,
             'filters' => [
                 'q' => $search,
@@ -91,7 +68,7 @@ class PublicController extends Controller
         Program $program,
         ProgramAccessService $accessService,
         WhatsAppService $whatsApp
-    ): Response {
+    ): View {
         abort_if(in_array($program->status, ['draft', 'archived'], true), 404);
 
         $program->load([
@@ -101,16 +78,14 @@ class PublicController extends Controller
             'membershipPlans' => fn ($q) => $q->where('is_active', true),
         ]);
 
-        $accessSummary = $accessService->getAccessSummary($request->user(), $program);
-
-        return Inertia::render('Public/ProgramDetail', [
+        return view('public.program-detail', [
             'program' => $program,
-            'accessSummary' => $accessSummary,
+            'accessSummary' => $accessService->getAccessSummary($request->user(), $program),
             'whatsappUrl' => $whatsApp->buildProgramUrl($program, $request->user()?->name),
         ]);
     }
 
-    public function schedule(Request $request, WhatsAppService $whatsApp): Response
+    public function schedule(Request $request, WhatsAppService $whatsApp): View
     {
         // Public schedule MUST NOT expose student personal data or private class details.
         $slots = ScheduleSlot::query()
@@ -133,7 +108,7 @@ class PublicController extends Controller
                     : null,
             ]);
 
-        return Inertia::render('Public/Schedule', [
+        return view('public.schedule', [
             'slots' => $slots,
         ]);
     }

@@ -16,14 +16,13 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
 {
-    public function index(): Response
+    public function index(): View
     {
-        return Inertia::render('Admin/Dashboard', [
+        return view('admin.dashboard', [
             'stats' => [
                 'students' => User::where('role', 'student')->count(),
                 'tutors' => User::where('role', 'tutor')->count(),

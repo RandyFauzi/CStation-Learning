@@ -154,7 +154,7 @@ class CStationBusinessRulesTest extends TestCase
         $admin = User::where('email', 'admin@cstation.id')->firstOrFail();
 
         $this->actingAs($student)->get('/dashboard')->assertStatus(200)->assertSee('Pembelajaran')->assertDontSee('Panel Admin');
-        $this->actingAs($student)->get('/memberships')->assertStatus(200);
+        $this->actingAs($student)->get('/memberships')->assertStatus(200)->assertSee('Akuntansi Dasar')->assertSee('Rp 149.000');
         $this->actingAs($admin)->get('/admin')->assertStatus(200)->assertSee('Panel Admin')->assertSee('Panel Tutor');
     }
 }

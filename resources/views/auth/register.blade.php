@@ -8,12 +8,7 @@
 
     <!-- Left Visual Panel -->
     <div class="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#F2EBFF] via-[#FBF9F5] to-[#FFF3E6] p-8 flex-col justify-between border-r border-orange-100/60">
-        <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 group w-fit">
-            <div class="w-9 h-9 rounded-2xl bg-[#F96B27] text-white flex items-center justify-center font-extrabold shadow-sm group-hover:scale-105 transition">
-                C
-            </div>
-            <span class="font-extrabold text-base tracking-tight text-slate-900">CStation</span>
-        </a>
+        <x-brand-logo />
 
         <div class="my-auto flex flex-col items-center text-center py-6">
             <img src="{{ asset('images/3d-assets/webp/mascot-idea.webp') }}"
@@ -36,10 +31,7 @@
     <div class="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-center">
         <!-- Mobile Header -->
         <div class="flex items-center justify-between mb-4 lg:hidden">
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-[#F96B27] text-white flex items-center justify-center font-extrabold text-sm">C</div>
-                <span class="font-extrabold text-sm text-slate-900">CStation</span>
-            </a>
+            <x-brand-logo size="sm" />
             <a href="{{ route('home') }}" class="text-xs font-semibold text-slate-400 hover:text-slate-700">&larr; Beranda</a>
         </div>
 

@@ -1,17 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Training Library - CStation Learning')</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
-    </style>
+    <x-head-assets :title="trim($__env->yieldContent('title', 'Training Library - CStation Learning'))" />
 </head>
 <body class="min-h-screen bg-[#F7F6F2] text-slate-900 flex antialiased" x-data="{ sidebarOpen: false }">
     <!-- Mobile backdrop -->
@@ -22,10 +12,7 @@
         class="fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between p-4 transition-transform duration-200">
         <div class="space-y-6">
             <div class="flex items-center justify-between px-2">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-[#F96B27] text-white flex items-center justify-center font-extrabold">C</div>
-                    <span class="font-extrabold text-base tracking-tight">CStation LMS</span>
-                </a>
+                <x-brand-logo tag="LMS" size="sm" />
                 <button @click="sidebarOpen = false" class="lg:hidden p-1 text-slate-500 text-sm font-bold">✕</button>
             </div>
 

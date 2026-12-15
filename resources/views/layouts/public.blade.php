@@ -1,30 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'CStation Learning - Les Akuntansi, Pajak & Excel')</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; }
-    </style>
+    <x-head-assets :title="trim($__env->yieldContent('title', 'CStation Learning - Les Akuntansi, Pajak & Excel'))" />
 </head>
 <body class="min-h-screen flex flex-col bg-[#FBF9F5] text-slate-900 antialiased">
     <header class="sticky top-0 z-40 bg-[#FBF9F5]/90 backdrop-blur-md border-b border-orange-100/70">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                <div class="w-9 h-9 rounded-2xl bg-[#F96B27] text-white flex items-center justify-center font-extrabold shadow-sm group-hover:scale-105 transition">
-                    C
-                </div>
-                <div>
-                    <span class="font-extrabold text-lg tracking-tight text-slate-900">CStation</span>
-                    <span class="ml-1 text-xs font-bold text-[#F96B27] uppercase tracking-wider">Learning</span>
-                </div>
-            </a>
+            <x-brand-logo tag="Learning" />
 
             <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
                 <a href="{{ route('programs.index') }}" class="hover:text-[#F96B27] transition">Program</a>

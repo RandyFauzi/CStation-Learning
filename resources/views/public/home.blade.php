@@ -121,8 +121,8 @@
                 </div>
 
                 <!-- Subtitle -->
-                <div class="px-5 pb-3">
-                    <p class="text-[13px] text-slate-600 leading-relaxed">{{ $program->subtitle }}</p>
+                <div class="px-5 pb-3.5">
+                    <p class="text-[13px] text-slate-600 leading-relaxed line-clamp-2">{{ $program->subtitle }}</p>
                 </div>
 
                 <!-- Ticket Perforated Divider -->
@@ -132,34 +132,21 @@
                     <span aria-hidden="true" class="w-5 h-5 rounded-full bg-[#FAF8F5] border-l border-[#E9E4EF] -mr-2.5 shrink-0"></span>
                 </div>
 
-                <!-- Bottom Price & CTAs -->
-                <div class="p-5 pt-2.5 space-y-3">
+                <!-- Bottom Price & Single Clean CTA -->
+                <div class="px-5 pb-5 pt-2.5 flex items-center justify-between gap-2.5">
                     @if($plan)
-                        <div class="flex items-baseline justify-between gap-2">
-                            <span class="text-xs font-semibold text-slate-500">Membership Mandiri</span>
-                            <div class="text-[20px] font-extrabold text-[#201D29] whitespace-nowrap">
-                                Rp {{ number_format($plan->price, 0, ',', '.') }}<span class="text-xs font-normal text-slate-400">/{{ $plan->duration_months }} bln</span>
-                            </div>
+                        <div class="text-[20px] font-extrabold text-[#201D29] whitespace-nowrap shrink-0">
+                            Rp {{ number_format($plan->price, 0, ',', '.') }}<span class="text-xs font-medium text-slate-400">/bln</span>
                         </div>
+                    @else
+                        <span class="text-xs font-bold text-slate-500">{{ $program->price_display ?: 'Info Program' }}</span>
                     @endif
 
-                    <div class="flex flex-col gap-2">
-                        <a href="{{ route('programs.show', $program->slug) }}"
-                           class="w-full inline-flex items-center justify-center min-h-[44px] rounded-full bg-[#8242C5] hover:bg-[#6E34AC] text-white text-xs font-bold transition">
-                            Lihat Silabus &amp; Detail &rarr;
-                        </a>
-                        @if($program->whatsapp_url)
-                            <a href="{{ $program->whatsapp_url }}" target="_blank" rel="noreferrer"
-                               class="w-full inline-flex items-center justify-center min-h-[42px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                                Konsultasi WhatsApp
-                            </a>
-                        @else
-                            <a href="{{ route('schedule.public') }}"
-                               class="w-full inline-flex items-center justify-center min-h-[40px] rounded-full bg-[#EFE5FD] hover:bg-[#E2D0FA] text-[#6B3FA0] text-xs font-bold transition">
-                                Lihat Jadwal Les
-                            </a>
-                        @endif
-                    </div>
+                    <a href="{{ route('programs.show', $program->slug) }}"
+                       class="inline-flex items-center justify-center gap-1.5 px-4 min-h-[42px] rounded-full bg-[#8242C5] hover:bg-[#6E34AC] text-white text-xs font-bold whitespace-nowrap shrink-0 transition">
+                        <span>Lihat Program</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
                 </div>
             </article>
         @endforeach

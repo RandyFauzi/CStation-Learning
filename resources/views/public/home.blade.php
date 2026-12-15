@@ -77,49 +77,91 @@
         </a>
     </div>
 
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @foreach($programs as $program)
-            @php $plan = $program->membershipPlans->first(); @endphp
-            <div class="bg-white rounded-2xl p-6 border border-[#EAE6F3] flex flex-col justify-between hover:border-[#9561D9]/60 transition">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="px-3 py-1 rounded-full bg-[#F0E6FC] text-[#6B3FA0] text-xs font-bold">{{ $program->category_label }}</span>
-                        <span class="text-xs font-semibold text-slate-400 uppercase">
-                            {{ $program->status === 'coming_soon' ? 'Segera Hadir' : $program->level }}
-                        </span>
-                    </div>
-                    <h3 class="text-xl font-extrabold text-[#201D29]">{{ $program->title }}</h3>
-                    <p class="text-sm text-slate-600 mt-2">{{ $program->subtitle }}</p>
+    @php
+        $illustrationMap = [
+            'akuntansi-dasar' => ['file' => 'accounting-basic.webp', 'glow' => 'bg-[#EFE5FD]', 'pill' => 'bg-[#EFE5FD] text-[#6B3FA0]'],
+            'akuntansi-keuangan' => ['file' => 'financial-accounting.webp', 'glow' => 'bg-[#FCE7DF]', 'pill' => 'bg-[#EFE5FD] text-[#6B3FA0]'],
+            'pajak-dasar' => ['file' => 'tax-basic.webp', 'glow' => 'bg-[#E5F5E9]', 'pill' => 'bg-[#E5F5E9] text-[#166534]'],
+            'akuntansi-perpajakan' => ['file' => 'tax-accounting.webp', 'glow' => 'bg-[#EFE5FD]', 'pill' => 'bg-[#E0F4E5] text-[#166534]'],
+            'excel-untuk-akuntansi' => ['file' => 'excel-accounting.webp', 'glow' => 'bg-[#FFF3CD]', 'pill' => 'bg-[#FFF3CD] text-[#854D0E]'],
+        ];
+    @endphp
 
+    <div class="flex flex-wrap justify-center gap-5">
+        @foreach($programs as $program)
+            @php
+                $plan = $program->membershipPlans->first();
+                $visual = $illustrationMap[$program->slug] ?? ['file' => 'accounting-basic.webp', 'glow' => 'bg-[#EFE5FD]', 'pill' => 'bg-[#EFE5FD] text-[#6B3FA0]'];
+            @endphp
+            <article class="w-full md:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] bg-white rounded-[18px] border border-[#E9E4EF] shadow-[0_4px_20px_rgba(32,29,41,0.04)] hover:border-[#9561D9]/60 transition-all duration-200 flex flex-col justify-between">
+                <!-- Top Section with Soft Glow & 3D Illustration -->
+                <div class="relative p-5 pb-3 flex items-start justify-between gap-2 overflow-hidden rounded-t-[18px]">
+                    <div aria-hidden="true" class="pointer-events-none absolute -top-8 -right-8 w-44 h-44 rounded-full {{ $visual['glow'] }} opacity-65 blur-2xl"></div>
+
+                    <div class="relative z-10 min-w-0 flex-1 space-y-2 pr-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold {{ $visual['pill'] }}">
+                                {{ $program->category_label }}
+                            </span>
+                            @if($program->status === 'coming_soon')
+                                <span class="text-[10px] font-bold uppercase text-amber-700 bg-[#FFF3CD] px-2 py-0.5 rounded-full">Segera Hadir</span>
+                            @endif
+                        </div>
+                        <h3 class="text-[20px] font-extrabold text-[#201D29] leading-[1.2] tracking-tight">
+                            {{ $program->title }}
+                        </h3>
+                    </div>
+
+                    <div class="relative z-10 w-24 h-24 shrink-0 flex items-center justify-center">
+                        <img src="{{ asset('images/learning-pass/assets/' . $visual['file']) }}"
+                             alt=""
+                             loading="lazy"
+                             class="w-full h-full object-contain drop-shadow-sm" />
+                    </div>
+                </div>
+
+                <!-- Subtitle -->
+                <div class="px-5 pb-3">
+                    <p class="text-[13px] text-slate-600 leading-relaxed">{{ $program->subtitle }}</p>
+                </div>
+
+                <!-- Ticket Perforated Divider -->
+                <div class="relative flex items-center h-5">
+                    <span aria-hidden="true" class="w-5 h-5 rounded-full bg-[#FAF8F5] border-r border-[#E9E4EF] -ml-2.5 shrink-0"></span>
+                    <div class="flex-1 border-t border-dashed border-[#DFD8EA] mx-1.5"></div>
+                    <span aria-hidden="true" class="w-5 h-5 rounded-full bg-[#FAF8F5] border-l border-[#E9E4EF] -mr-2.5 shrink-0"></span>
+                </div>
+
+                <!-- Bottom Price & CTAs -->
+                <div class="p-5 pt-2.5 space-y-3">
                     @if($plan)
-                        <div class="mt-4 p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE6F3]">
-                            <div class="text-xs text-slate-500 font-semibold">Membership Mandiri</div>
-                            <div class="text-base font-extrabold text-[#201D29]">
-                                Rp {{ number_format($plan->price, 0, ',', '.') }}
-                                <span class="text-xs font-normal text-slate-500">/ {{ $plan->duration_months }} bulan</span>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <span class="text-xs font-semibold text-slate-500">Membership Mandiri</span>
+                            <div class="text-[20px] font-extrabold text-[#201D29] whitespace-nowrap">
+                                Rp {{ number_format($plan->price, 0, ',', '.') }}<span class="text-xs font-normal text-slate-400">/{{ $plan->duration_months }} bln</span>
                             </div>
                         </div>
                     @endif
-                </div>
 
-                <div class="mt-6 flex flex-col gap-2.5">
-                    <a href="{{ route('programs.show', $program->slug) }}"
-                       class="w-full text-center py-2.5 rounded-xl bg-[#9561D9] hover:bg-[#7E4BC4] text-white text-sm font-bold transition">
-                        Lihat Silabus &amp; Detail
-                    </a>
-                    @if($program->whatsapp_url)
-                        <a href="{{ $program->whatsapp_url }}" target="_blank" rel="noreferrer"
-                           class="w-full text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
-                            Konsultasi WhatsApp
+                    <div class="flex flex-col gap-2">
+                        <a href="{{ route('programs.show', $program->slug) }}"
+                           class="w-full inline-flex items-center justify-center min-h-[44px] rounded-full bg-[#8242C5] hover:bg-[#6E34AC] text-white text-xs font-bold transition">
+                            Lihat Silabus &amp; Detail &rarr;
                         </a>
-                    @else
-                        <a href="{{ route('schedule.public') }}"
-                           class="w-full text-center py-2.5 rounded-xl bg-[#F0E6FC] text-[#6B3FA0] text-xs font-bold">
-                            Lihat Jadwal Les
-                        </a>
-                    @endif
+                        @if($program->whatsapp_url)
+                            <a href="{{ $program->whatsapp_url }}" target="_blank" rel="noreferrer"
+                               class="w-full inline-flex items-center justify-center min-h-[42px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                Konsultasi WhatsApp
+                            </a>
+                        @else
+                            <a href="{{ route('schedule.public') }}"
+                               class="w-full inline-flex items-center justify-center min-h-[40px] rounded-full bg-[#EFE5FD] hover:bg-[#E2D0FA] text-[#6B3FA0] text-xs font-bold transition">
+                                Lihat Jadwal Les
+                            </a>
+                        @endif
+                    </div>
                 </div>
-            </div>
+            </article>
         @endforeach
     </div>
 </section>

@@ -31,79 +31,77 @@
         sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
         sidebarCollapsed ? 'lg:w-20' : 'lg:w-60'
     ]"
-    class="fixed lg:sticky lg:top-0 lg:h-[100dvh] inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#EAE6F3] flex flex-col justify-between p-4 transition-all duration-300 ease-out overflow-y-auto">
+    class="fixed lg:sticky lg:top-0 h-[100dvh] inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#EAE6F3] flex flex-col justify-between p-3.5 transition-all duration-300 ease-out overflow-hidden">
 
-    <div class="space-y-5">
-        <!-- Brand Header + Collapse Toggle -->
-        <div class="flex items-center justify-between px-1.5 pt-0.5">
-            <div x-show="!sidebarCollapsed" x-transition.opacity>
-                <x-brand-logo size="sm" />
-            </div>
-            <a x-show="sidebarCollapsed" x-cloak href="{{ route('home') }}" class="mx-auto">
-                <img src="{{ asset('images/logo.webp') }}" alt="CStation" class="w-8 h-8 object-contain" />
-            </a>
-
-            <button type="button" @click="toggleCollapse()"
-                class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-[#9561D9] hover:bg-[#F0E6FC] transition"
-                :title="sidebarCollapsed ? 'Perluas Sidebar' : 'Kecilkan Sidebar'">
-                <svg :class="sidebarCollapsed ? 'rotate-180' : ''" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <polyline points="15 18 9 12 15 6"/>
-                </svg>
-            </button>
-
-            <button type="button" @click="sidebarOpen = false" class="lg:hidden w-8 h-8 rounded-xl bg-[#FAF8F5] text-slate-500 hover:text-[#201D29] flex items-center justify-center text-sm font-bold">
-                ✕
-            </button>
+    <!-- Top Brand Header (Pinned) -->
+    <div class="shrink-0 flex items-center justify-between px-1.5 pb-3">
+        <div x-show="!sidebarCollapsed" x-transition.opacity>
+            <x-brand-logo size="sm" />
         </div>
+        <a x-show="sidebarCollapsed" x-cloak href="{{ route('home') }}" class="mx-auto">
+            <img src="{{ asset('images/logo.webp') }}" alt="CStation" class="w-8 h-8 object-contain" />
+        </a>
 
-        <!-- Dynamic Navigation Sections -->
-        <nav class="space-y-4">
-            @foreach($sections as $section)
-                <div>
-                    <div x-show="!sidebarCollapsed" class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        {{ $section['title'] }}
-                    </div>
-                    <div class="space-y-1">
-                        @foreach($section['items'] as $item)
-                            <a href="{{ route($item['route']) }}"
-                               :title="sidebarCollapsed ? '{{ $item['label'] }}' : ''"
-                               class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-150 {{ $item['active'] ? 'bg-[#F0E6FC] text-[#6B3FA0] font-bold' : 'text-slate-600 hover:bg-[#FAF8F5] hover:text-[#201D29]' }}">
-                                <div class="flex items-center gap-3 min-w-0" :class="sidebarCollapsed ? 'mx-auto' : ''">
-                                    <svg class="w-[18px] h-[18px] shrink-0 {{ $item['active'] ? 'text-[#9561D9]' : 'text-slate-400 group-hover:text-[#9561D9]' }} transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        {!! $icons[$item['icon']] ?? '' !!}
-                                    </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">{{ $item['label'] }}</span>
-                                </div>
+        <button type="button" @click="toggleCollapse()"
+            class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-[#9561D9] hover:bg-[#F0E6FC] transition"
+            :title="sidebarCollapsed ? 'Perluas Sidebar' : 'Kecilkan Sidebar'">
+            <svg :class="sidebarCollapsed ? 'rotate-180' : ''" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+        </button>
 
-                                @if(!empty($item['badge']))
-                                    <span x-show="!sidebarCollapsed"
-                                          class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFD45A] text-[#201D29]">
-                                        {{ $item['badge'] }}
-                                    </span>
-                                @endif
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endforeach
-        </nav>
+        <button type="button" @click="sidebarOpen = false" class="lg:hidden w-8 h-8 rounded-xl bg-[#FAF8F5] text-slate-500 hover:text-[#201D29] flex items-center justify-center text-sm font-bold">
+            ✕
+        </button>
     </div>
 
-    <!-- Bottom Ready-to-Learn Lavender Card + User Profile -->
-    <div class="space-y-3 pt-4">
-        <div x-show="!sidebarCollapsed" class="bg-[#F0E6FC] rounded-2xl p-4 text-center">
+    <!-- Scrollable Middle Navigation (Compact so no scroll on standard screens) -->
+    <nav class="flex-1 overflow-y-auto space-y-3 pr-0.5">
+        @foreach($sections as $section)
+            <div>
+                <div x-show="!sidebarCollapsed" class="px-3 mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    {{ $section['title'] }}
+                </div>
+                <div class="space-y-0.5">
+                    @foreach($section['items'] as $item)
+                        <a href="{{ route($item['route']) }}"
+                           :title="sidebarCollapsed ? '{{ $item['label'] }}' : ''"
+                           class="group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150 {{ $item['active'] ? 'bg-[#F0E6FC] text-[#6B3FA0] font-bold' : 'text-slate-600 hover:bg-[#FAF8F5] hover:text-[#201D29]' }}">
+                            <div class="flex items-center gap-2.5 min-w-0" :class="sidebarCollapsed ? 'mx-auto' : ''">
+                                <svg class="w-[17px] h-[17px] shrink-0 {{ $item['active'] ? 'text-[#9561D9]' : 'text-slate-400 group-hover:text-[#9561D9]' }} transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    {!! $icons[$item['icon']] ?? '' !!}
+                                </svg>
+                                <span x-show="!sidebarCollapsed" class="truncate">{{ $item['label'] }}</span>
+                            </div>
+
+                            @if(!empty($item['badge']))
+                                <span x-show="!sidebarCollapsed"
+                                      class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFD45A] text-[#201D29]">
+                                    {{ $item['badge'] }}
+                                </span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
+    </nav>
+
+    <!-- Bottom Sticky Card + User Profile -->
+    <div class="shrink-0 space-y-2.5 pt-3 bg-white">
+        <div x-show="!sidebarCollapsed" class="bg-[#F0E6FC] rounded-2xl p-3 text-center">
             <img src="{{ asset('images/3d-assets/webp/mascot-reading.webp') }}"
                  alt="CStation Learner"
-                 class="w-20 h-20 object-contain mx-auto -mt-1 drop-shadow-sm" />
-            <div class="text-xs font-extrabold text-[#201D29] mt-1.5">Siap belajar?</div>
+                 class="w-14 h-14 object-contain mx-auto drop-shadow-sm" />
+            <div class="text-xs font-extrabold text-[#201D29] mt-1">Siap belajar?</div>
             <a href="{{ route('student.library') }}"
-               class="mt-2.5 block w-full py-2 rounded-xl bg-[#9561D9] hover:bg-[#7E4BC4] text-white text-xs font-bold transition">
+               class="mt-2 block w-full py-1.5 rounded-xl bg-[#9561D9] hover:bg-[#7E4BC4] text-white text-[11px] font-bold transition">
                 Mulai Belajar &rarr;
             </a>
         </div>
 
         <div class="pt-2 border-t border-[#EAE6F3] flex items-center justify-between gap-2">
-            <div x-show="!sidebarCollapsed" class="flex items-center gap-2.5 min-w-0">
+            <div x-show="!sidebarCollapsed" class="flex items-center gap-2 min-w-0">
                 <div class="w-8 h-8 rounded-full bg-[#F0E6FC] text-[#9561D9] font-extrabold text-xs flex items-center justify-center shrink-0">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>

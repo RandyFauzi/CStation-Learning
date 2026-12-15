@@ -1,0 +1,123 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ClassSession;
+use App\Models\Enrollment;
+use App\Models\MembershipPlan;
+use App\Models\Program;
+use App\Models\ProgramSubscription;
+use App\Models\User;
+use App\Services\ProgramAccessService;
+use Database\Seeders\CStationSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CStationBusinessRulesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(CStationSeeder::class);
+    }
+
+    public function test_public_registration_always_assigns_student_role(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'admin', // Attempted privilege escalation
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $user = User::where('email', 'budi@example.com')->firstOrFail();
+        $this->assertSame('student', $user->role);
+    }
+
+    public function test_student_cannot_access_admin_or_tutor_routes(): void
+    {
+        $student = User::where('email', 'alexandra@cstation.id')->firstOrFail();
+
+        $this->actingAs($student)->get('/admin')->assertStatus(403);
+        $this->actingAs($student)->get('/tutor')->assertStatus(403);
+    }
+
+    public function test_enrollment_expiry_is_one_calendar_month_after_latest_completed_session(): void
+    {
+        $student = User::where('email', 'alexandra@cstation.id')->firstOrFail();
+        $pajak = Program::where('slug', 'pajak-dasar')->firstOrFail();
+
+        $enrollment = Enrollment::create([
+            'user_id' => $student->id,
+            'program_id' => $pajak->id,
+            'class_type' => 'private',
+            'status' => 'completed',
+            'started_at' => '2027-02-01 00:00:00',
+        ]);
+
+        // Completed session on 28 Feb 2027
+        ClassSession::create([
+            'enrollment_id' => $enrollment->id,
+            'title' => 'Sesi Terakhir',
+            'session_date' => '2027-02-28',
+            'start_time' => '19:00:00',
+            'end_time' => '20:30:00',
+            'status' => 'completed',
+        ]);
+
+        // Cancelled session on 15 Mar 2027 must be ignored
+        ClassSession::create([
+            'enrollment_id' => $enrollment->id,
+            'title' => 'Sesi Dibatalkan',
+            'session_date' => '2027-03-15',
+            'start_time' => '19:00:00',
+            'end_time' => '20:30:00',
+            'status' => 'cancelled',
+        ]);
+
+        $enrollment->recalculateExpiryFromSessions();
+        $enrollment->refresh();
+
+        $this->assertSame('2027-03-28', $enrollment->access_expires_at->timezone('Asia/Makassar')->toDateString());
+    }
+
+    public function test_membership_is_per_program_and_pending_does_not_grant_access(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'is_active' => true]);
+        $akuntansi = Program::where('slug', 'akuntansi-dasar')->firstOrFail();
+        $pajak = Program::where('slug', 'pajak-dasar')->firstOrFail();
+        $plan = MembershipPlan::where('program_id', $akuntansi->id)->firstOrFail();
+
+        $sub = ProgramSubscription::create([
+            'user_id' => $student->id,
+            'program_id' => $akuntansi->id,
+            'membership_plan_id' => $plan->id,
+            'status' => 'pending',
+        ]);
+
+        $service = app(ProgramAccessService::class);
+        $this->assertFalse($service->hasProgramAccess($student, $akuntansi));
+
+        // Approve subscription
+        $sub->update([
+            'status' => 'active',
+            'starts_at' => now(),
+            'expires_at' => now()->addMonth(),
+        ]);
+
+        $this->assertTrue($service->hasProgramAccess($student, $akuntansi));
+        $this->assertFalse($service->hasProgramAccess($student, $pajak));
+    }
+
+    public function test_public_pages_render_successfully(): void
+    {
+        $this->get('/')->assertStatus(200);
+        $this->get('/program')->assertStatus(200);
+        $this->get('/program/akuntansi-dasar')->assertStatus(200);
+        $this->get('/jadwal')->assertStatus(200);
+    }
+}

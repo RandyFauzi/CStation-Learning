@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
+use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
+use App\Models\Program;
 use App\Services\AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,30 +17,67 @@ class TutorDashboardController extends Controller
 {
     public function index(Request $request): View
     {
-        $tutor = $request->user();
+        $user = $request->user();
+        $isAdmin = $user->hasRole('admin');
 
+        // Tutor strictly sees only assigned enrollments; Admin can inspect all tutor classes.
         $enrollments = Enrollment::query()
-            ->where('tutor_id', $tutor->id)
-            ->with(['user:id,name,email', 'program:id,title', 'sessions'])
+            ->when(! $isAdmin, fn ($q) => $q->where('tutor_id', $user->id))
+            ->with(['user:id,name,email', 'program:id,title', 'tutor:id,name', 'sessions'])
             ->latest()
             ->get();
 
         $submissions = AssignmentSubmission::query()
-            ->whereHas('assignment', fn ($q) => $q->where('tutor_id', $tutor->id))
+            ->when(! $isAdmin, fn ($q) => $q->whereHas('assignment', fn ($sub) => $sub->where('tutor_id', $user->id)))
             ->with(['assignment:id,title,max_score', 'student:id,name,email'])
             ->latest('submitted_at')
             ->get();
 
+        $programs = Program::where('status', 'published')->orderBy('sort_order')->get(['id', 'title']);
+
+        $allSessions = $enrollments->flatMap->sessions;
+
         return view('tutor.dashboard', [
+            'isAdmin' => $isAdmin,
             'enrollments' => $enrollments,
             'submissions' => $submissions,
+            'programs' => $programs,
+            'stats' => [
+                'assigned_classes' => $enrollments->count(),
+                'completed_sessions' => $allSessions->where('status', 'completed')->count(),
+                'scheduled_sessions' => $allSessions->where('status', 'scheduled')->count(),
+                'pending_submissions' => $submissions->where('status', 'submitted')->count(),
+            ],
         ]);
+    }
+
+    public function storeAssignment(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'program_id' => ['required', 'exists:programs,id'],
+            'title' => ['required', 'string', 'max:191'],
+            'instructions' => ['required', 'string'],
+            'answer_type' => ['required', 'in:multiple_choice,true_false,numeric,short_answer,essay,file_upload'],
+            'max_score' => ['required', 'numeric', 'min:1', 'max:1000'],
+            'due_at' => ['nullable', 'date'],
+        ]);
+
+        Assignment::create([
+            ...$data,
+            'tutor_id' => $request->user()->id,
+            'is_published' => true,
+        ]);
+
+        return back()->with('success', 'Tugas baru berhasil dipublikasikan untuk murid.');
     }
 
     public function updateSessionStatus(Request $request, ClassSession $session): RedirectResponse
     {
-        $tutor = $request->user();
-        abort_unless($session->tutor_id === $tutor->id || $session->enrollment->tutor_id === $tutor->id, 403);
+        $user = $request->user();
+        abort_unless(
+            $user->hasRole('admin') || $session->tutor_id === $user->id || $session->enrollment->tutor_id === $user->id,
+            403
+        );
 
         $data = $request->validate([
             'status' => ['required', 'in:scheduled,completed,cancelled,rescheduled'],
@@ -54,7 +93,7 @@ class TutorDashboardController extends Controller
         $session->enrollment->recalculateExpiryFromSessions();
 
         AuditService::log(
-            $tutor->id,
+            $user->id,
             'class_session_status_updated',
             'ClassSession',
             $session->id,
@@ -68,8 +107,8 @@ class TutorDashboardController extends Controller
 
     public function gradeSubmission(Request $request, AssignmentSubmission $submission): RedirectResponse
     {
-        $tutor = $request->user();
-        abort_unless($submission->assignment->tutor_id === $tutor->id, 403);
+        $user = $request->user();
+        abort_unless($user->hasRole('admin') || $submission->assignment->tutor_id === $user->id, 403);
 
         $data = $request->validate([
             'score' => ['required', 'numeric', 'min:0', 'max:' . $submission->assignment->max_score],
@@ -81,7 +120,7 @@ class TutorDashboardController extends Controller
             'score' => $data['score'],
             'status' => $data['status'],
             'tutor_feedback' => $data['tutor_feedback'] ?? null,
-            'graded_by' => $tutor->id,
+            'graded_by' => $user->id,
             'graded_at' => now(),
         ]);
 

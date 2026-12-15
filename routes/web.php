@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function () {
 // Tutor Routes
 Route::middleware(['auth', 'role:tutor,admin'])->prefix('tutor')->name('tutor.')->group(function () {
     Route::get('/', [TutorDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/assignments', [TutorDashboardController::class, 'storeAssignment'])->name('assignments.store');
     Route::patch('/sessions/{session}/status', [TutorDashboardController::class, 'updateSessionStatus'])->name('sessions.status');
     Route::patch('/submissions/{submission}/grade', [TutorDashboardController::class, 'gradeSubmission'])->name('submissions.grade');
 });

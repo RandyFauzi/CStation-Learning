@@ -363,66 +363,86 @@
             </div>
         </div>
 
-        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-            @foreach($programs as $prog)
-                @php
-                    $planPrice = $prog->membershipPlans->first()?->price;
-                    $modules = $prog->courses->flatMap->modules->sortBy('sort_order')->values();
-                    $progPayload = [
-                        'id' => $prog->id,
-                        'title' => $prog->title,
-                        'slug' => $prog->slug,
-                        'category_label' => $prog->category_label,
-                        'subtitle' => $prog->subtitle,
-                        'description' => $prog->description,
-                        'target_audience' => $prog->target_audience,
-                        'level' => $prog->level,
-                        'session_count_info' => $prog->session_count_info,
-                        'price_display' => $prog->price_display,
-                        'plan_price' => $planPrice ? (int) $planPrice : '',
-                        'status' => $prog->status,
-                        'modules' => $modules->map(fn ($m) => ['id' => $m->id, 'title' => $m->title])->values(),
-                    ];
-                @endphp
-                <div x-show="programSearch === '' || '{{ strtolower($prog->title) }}'.includes(programSearch.toLowerCase())"
-                     class="bg-white rounded-2xl p-5 border border-[#E9E4EF] flex flex-col justify-between gap-4 hover:border-[#9561D9]/60 transition">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <span class="px-2.5 py-0.5 rounded-full bg-[#EFE5FD] text-[#6B3FA0] text-[11px] font-bold">{{ $prog->category_label }}</span>
-                            <form method="POST" action="{{ route('admin.programs.update', $prog->id) }}">
-                                @csrf @method('PATCH')
-                                <select name="status" onchange="this.form.submit()" class="px-2.5 py-1 rounded-lg border border-[#E9E4EF] bg-[#FAF8F5] text-[11px] font-bold text-[#201D29]">
-                                    <option value="published" @selected($prog->status === 'published')>Published</option>
-                                    <option value="coming_soon" @selected($prog->status === 'coming_soon')>Segera Hadir</option>
-                                    <option value="draft" @selected($prog->status === 'draft')>Draft</option>
-                                    <option value="archived" @selected($prog->status === 'archived')>Archived</option>
-                                </select>
-                            </form>
-                        </div>
-
-                        <h4 class="font-extrabold text-base text-[#201D29]">{{ $prog->title }}</h4>
-                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">{{ $prog->subtitle }}</p>
-
-                        <div class="mt-3 flex items-center justify-between text-xs pt-3 border-t border-[#F3EFFA]">
-                            <span class="font-bold text-[#201D29]">
-                                {{ $planPrice ? 'Rp ' . number_format($planPrice, 0, ',', '.') . '/bln' : ($prog->price_display ?: 'Hubungi Admin') }}
-                            </span>
-                            <span class="text-slate-400 font-semibold">{{ $modules->count() }} Pertemuan</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button type="button" @click='openEditProgram(@json($progPayload))'
-                                class="flex-1 py-2 rounded-xl bg-[#EFE5FD] hover:bg-[#8242C5] text-[#6B3FA0] hover:text-white text-xs font-bold transition cursor-pointer">
-                            ✎ Edit Program
-                        </button>
-                        <button type="button" @click='openSyllabus(@json($progPayload))'
-                                class="px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-slate-200 border border-[#E9E4EF] text-[#201D29] text-xs font-bold transition cursor-pointer">
-                            Silabus ({{ $modules->count() }})
-                        </button>
-                    </div>
-                </div>
-            @endforeach
+        <div class="bg-white rounded-2xl border border-[#E9E4EF] overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#FAF8F5] border-b border-[#E9E4EF] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="py-3.5 px-5">Program</th>
+                            <th class="py-3.5 px-4">Kategori</th>
+                            <th class="py-3.5 px-4">Pertemuan</th>
+                            <th class="py-3.5 px-4">Harga / Bln</th>
+                            <th class="py-3.5 px-4">Status</th>
+                            <th class="py-3.5 px-5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#F3EFFA] text-xs">
+                        @foreach($programs as $prog)
+                            @php
+                                $planPrice = $prog->membershipPlans->first()?->price;
+                                $modules = $prog->courses->flatMap->modules->sortBy('sort_order')->values();
+                                $progPayload = [
+                                    'id' => $prog->id,
+                                    'title' => $prog->title,
+                                    'slug' => $prog->slug,
+                                    'category_label' => $prog->category_label,
+                                    'subtitle' => $prog->subtitle,
+                                    'description' => $prog->description,
+                                    'target_audience' => $prog->target_audience,
+                                    'level' => $prog->level,
+                                    'session_count_info' => $prog->session_count_info,
+                                    'price_display' => $prog->price_display,
+                                    'plan_price' => $planPrice ? (int) $planPrice : '',
+                                    'status' => $prog->status,
+                                    'modules' => $modules->map(fn ($m) => ['id' => $m->id, 'title' => $m->title])->values(),
+                                ];
+                            @endphp
+                            <tr x-show="programSearch === '' || '{{ strtolower($prog->title) }}'.includes(programSearch.toLowerCase())"
+                                class="hover:bg-[#FAF8F5]/80 transition">
+                                <td class="py-3.5 px-5 max-w-xs">
+                                    <div class="font-extrabold text-sm text-[#201D29]">{{ $prog->title }}</div>
+                                    <div class="text-[11px] text-slate-500 truncate mt-0.5">{{ $prog->subtitle }}</div>
+                                </td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <span class="px-2.5 py-1 rounded-full bg-[#EFE5FD] text-[#6B3FA0] text-[11px] font-bold">
+                                        {{ $prog->category_label }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-4 whitespace-nowrap font-semibold text-slate-600">
+                                    {{ $modules->count() }} Pertemuan
+                                </td>
+                                <td class="py-3.5 px-4 whitespace-nowrap font-extrabold text-[#201D29]">
+                                    {{ $planPrice ? 'Rp ' . number_format($planPrice, 0, ',', '.') : ($prog->price_display ?: '-') }}
+                                </td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <form method="POST" action="{{ route('admin.programs.update', $prog->id) }}">
+                                        @csrf @method('PATCH')
+                                        <select name="status" onchange="this.form.submit()"
+                                                class="px-2.5 py-1 rounded-lg border border-[#E9E4EF] bg-white text-[11px] font-bold text-[#201D29] focus:border-[#9561D9] focus:outline-none">
+                                            <option value="published" @selected($prog->status === 'published')>Published</option>
+                                            <option value="coming_soon" @selected($prog->status === 'coming_soon')>Segera Hadir</option>
+                                            <option value="draft" @selected($prog->status === 'draft')>Draft</option>
+                                            <option value="archived" @selected($prog->status === 'archived')>Archived</option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td class="py-3.5 px-5 whitespace-nowrap text-right">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button" @click='openEditProgram(@json($progPayload))'
+                                                class="px-3 py-1.5 rounded-lg bg-[#EFE5FD] hover:bg-[#8242C5] text-[#6B3FA0] hover:text-white font-bold transition cursor-pointer">
+                                            Edit
+                                        </button>
+                                        <button type="button" @click='openSyllabus(@json($progPayload))'
+                                                class="px-3 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-slate-200 border border-[#E9E4EF] text-[#201D29] font-bold transition cursor-pointer">
+                                            Silabus ({{ $modules->count() }})
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 

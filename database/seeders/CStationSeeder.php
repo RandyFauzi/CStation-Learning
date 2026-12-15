@@ -47,6 +47,17 @@ class CStationSeeder extends Seeder
             ]
         );
 
+        User::updateOrCreate(
+            ['email' => 'randyfauzi24@gmail.com'],
+            [
+                'name' => 'Randy Fauzi',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
         $tutor = User::updateOrCreate(
             ['email' => 'tutor@cstation.id'],
             [

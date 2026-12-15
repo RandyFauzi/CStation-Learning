@@ -6,98 +6,86 @@
 <div class="w-full max-w-4xl bg-white rounded-[2rem] shadow-xl shadow-orange-950/5 border border-orange-100/80 overflow-hidden grid lg:grid-cols-12"
      x-data="{ email: '{{ old('email') }}', password: '', showPassword: false }">
 
-    <!-- Left Visual Panel (Desktop/Tablet Landscape) -->
-    <div class="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#FFF3E6] via-[#FBF9F5] to-[#F2EBFF] p-8 flex-col justify-between relative overflow-hidden border-r border-orange-100/60">
-        <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 group z-10 w-fit">
+    <!-- Left Visual Panel -->
+    <div class="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#FFF3E6] via-[#FBF9F5] to-[#F2EBFF] p-8 flex-col justify-between border-r border-orange-100/60">
+        <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 group w-fit">
             <div class="w-9 h-9 rounded-2xl bg-[#F96B27] text-white flex items-center justify-center font-extrabold shadow-sm group-hover:scale-105 transition">
                 C
             </div>
-            <div>
-                <span class="font-extrabold text-base tracking-tight text-slate-900">CStation</span>
-                <span class="ml-1 text-[10px] font-extrabold text-[#F96B27] uppercase tracking-wider">Learning</span>
-            </div>
+            <span class="font-extrabold text-base tracking-tight text-slate-900">CStation</span>
         </a>
 
-        <div class="my-auto flex flex-col items-center text-center z-10 py-4">
+        <div class="my-auto flex flex-col items-center text-center py-6">
             <img src="{{ asset('images/3d-assets/webp/mascot-ready.webp') }}"
-                 alt="CStation Smart Learner"
-                 class="w-44 h-44 object-contain drop-shadow-xl hover:scale-105 transition duration-300" />
-            <h2 class="mt-4 text-xl font-extrabold text-slate-900 leading-snug">
-                Siap Lanjut Belajar Akuntansi &amp; Pajak?
+                 alt="CStation Mascot"
+                 class="w-44 h-44 object-contain drop-shadow-xl" />
+            <h2 class="mt-5 text-lg font-extrabold text-slate-900">
+                Selamat Datang Kembali
             </h2>
-            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed max-w-[240px]">
-                Akses video privat, tugas tutor, studi kasus Excel, dan bank soal dalam satu portal.
+            <p class="mt-1 text-xs text-slate-500">
+                Masuk untuk melanjutkan kelas Anda.
             </p>
         </div>
 
-        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 z-10">
-            <a href="{{ route('home') }}" class="hover:text-[#F96B27] transition">&larr; Beranda</a>
-            <a href="{{ route('schedule.public') }}" class="hover:text-[#F96B27] transition">Jadwal WITA</a>
-        </div>
+        <a href="{{ route('home') }}" class="text-xs font-semibold text-slate-500 hover:text-[#F96B27] transition w-fit">
+            &larr; Kembali ke Beranda
+        </a>
     </div>
 
-    <!-- Right Form Panel (Zero-Scroll Compact Mobile + Desktop) -->
-    <div class="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-center">
-        <!-- Mobile Compact Header -->
-        <div class="flex items-center justify-between mb-4 lg:hidden">
+    <!-- Right Form Panel -->
+    <div class="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-center">
+        <!-- Mobile Header -->
+        <div class="flex items-center justify-between mb-5 lg:hidden">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2">
                 <div class="w-8 h-8 rounded-xl bg-[#F96B27] text-white flex items-center justify-center font-extrabold text-sm">C</div>
-                <span class="font-extrabold text-sm text-slate-900">CStation <span class="text-[#F96B27]">LMS</span></span>
+                <span class="font-extrabold text-sm text-slate-900">CStation</span>
             </a>
-            <a href="{{ route('home') }}" class="text-xs font-bold text-slate-400 hover:text-slate-700">&larr; Beranda</a>
+            <a href="{{ route('home') }}" class="text-xs font-semibold text-slate-400 hover:text-slate-700">&larr; Beranda</a>
         </div>
 
-        <div class="flex items-center gap-3.5 mb-4">
+        <div class="flex items-center gap-3 mb-5">
             <img src="{{ asset('images/3d-assets/webp/mascot-ready.webp') }}"
                  alt="CStation Mascot"
-                 class="w-12 h-12 object-contain lg:hidden shrink-0 drop-shadow" />
-            <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                    Masuk ke Akun
-                </h1>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    Lanjutkan progres belajar atau kelola kelas Anda.
-                </p>
-            </div>
+                 class="w-11 h-11 object-contain lg:hidden shrink-0 drop-shadow" />
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Masuk</h1>
         </div>
 
         @if(session('success'))
-            <div class="mb-3 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2 rounded-xl text-xs font-medium">
+            <div class="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2 rounded-xl text-xs font-medium">
                 {{ session('success') }}
             </div>
         @endif
 
-        <!-- Google OAuth Button -->
         <a href="{{ route('auth.google.redirect') }}"
-           class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99] text-xs sm:text-sm font-bold text-slate-700 transition">
+           class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700 transition">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
                 <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
                 <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
             </svg>
-            <span>Lanjutkan dengan Google</span>
+            <span>Masuk dengan Google</span>
         </a>
 
-        <div class="my-3.5 flex items-center gap-3">
+        <div class="my-4 flex items-center gap-3">
             <div class="h-px bg-slate-200 flex-1"></div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">atau email</span>
+            <span class="text-[11px] font-semibold text-slate-400">atau</span>
             <div class="h-px bg-slate-200 flex-1"></div>
         </div>
 
-        <form method="POST" action="{{ route('login.store') }}" class="space-y-3">
+        <form method="POST" action="{{ route('login.store') }}" class="space-y-3.5">
             @csrf
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
                 <input type="email" name="email" x-model="email" required autocomplete="email" placeholder="nama@email.com"
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#F96B27] focus:outline-none text-sm transition" />
-                @error('email') <p class="text-[11px] text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                @error('email') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <label class="block text-xs font-bold text-slate-700">Password</label>
-                    <a href="{{ route('password.request') }}" class="text-[11px] font-bold text-[#F96B27] hover:underline">Lupa password?</a>
+                    <a href="{{ route('password.request') }}" class="text-[11px] font-semibold text-[#F96B27] hover:underline">Lupa password?</a>
                 </div>
                 <div class="relative">
                     <input :type="showPassword ? 'text' : 'password'" name="password" x-model="password" required autocomplete="current-password" placeholder="••••••••"
@@ -109,31 +97,28 @@
                         <svg x-show="showPassword" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                     </button>
                 </div>
-                @error('password') <p class="text-[11px] text-red-600 mt-1 font-medium">{{ $message }}</p> @enderror
+                @error('password') <p class="text-[11px] text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
 
-            <div class="flex items-center justify-between pt-0.5">
-                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-                    <input type="checkbox" name="remember" class="rounded border-slate-300 text-[#F96B27] focus:ring-[#F96B27]" />
-                    Ingat saya
-                </label>
-            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer pt-0.5">
+                <input type="checkbox" name="remember" class="rounded border-slate-300 text-[#F96B27] focus:ring-[#F96B27]" />
+                Ingat saya
+            </label>
 
             <button type="submit"
-                class="w-full py-2.5 sm:py-3 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] active:scale-[0.99] text-white font-bold text-sm shadow-sm shadow-orange-500/20 transition">
+                class="w-full py-2.5 sm:py-3 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-white font-bold text-sm shadow-sm shadow-orange-500/20 transition">
                 Masuk
             </button>
         </form>
 
-        <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="text-slate-500">
                 Belum punya akun?
-                <a href="{{ route('register') }}" class="text-[#F96B27] font-bold hover:underline">Daftar Student</a>
+                <a href="{{ route('register') }}" class="text-[#F96B27] font-bold hover:underline">Daftar</a>
             </span>
 
             @if(app()->environment('local'))
                 <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-bold text-slate-400">Demo:</span>
                     <button type="button" @click="email='alexandra@cstation.id'; password='password'" class="px-2 py-0.5 rounded bg-orange-50 text-[#F96B27] text-[10px] font-bold">Student</button>
                     <button type="button" @click="email='tutor@cstation.id'; password='password'" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">Tutor</button>
                     <button type="button" @click="email='admin@cstation.id'; password='password'" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">Admin</button>

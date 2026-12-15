@@ -77,7 +77,7 @@
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <label class="block text-xs font-bold text-slate-700">Password</label>
-                    <a href="{{ route('password.request') }}" class="text-[11px] font-semibold text-[#F96B27] hover:underline">Lupa password?</a>
+                    <a href="{{ route('password.request') }}" class="text-[11px] font-semibold text-[#9561D9] hover:underline">Lupa password?</a>
                 </div>
                 <div class="relative">
                     <input :type="showPassword ? 'text' : 'password'" name="password" x-model="password" required autocomplete="current-password" placeholder="••••••••"
@@ -98,7 +98,7 @@
             </label>
 
             <button type="submit"
-                class="w-full py-2.5 sm:py-3 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-white font-bold text-sm shadow-sm shadow-orange-500/20 transition">
+                class="w-full py-2.5 sm:py-3 rounded-xl bg-[#9561D9] hover:bg-[#7E4BC4] text-white font-bold text-sm shadow-sm shadow-purple-500/20 transition">
                 Masuk
             </button>
         </form>
@@ -106,7 +106,7 @@
         <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="text-slate-500">
                 Belum punya akun?
-                <a href="{{ route('register') }}" class="text-[#F96B27] font-bold hover:underline">Daftar</a>
+                <a href="{{ route('register') }}" class="text-[#9561D9] font-bold hover:underline">Daftar</a>
             </span>
 
             @if(app()->environment('local'))

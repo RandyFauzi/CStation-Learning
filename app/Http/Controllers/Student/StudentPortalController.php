@@ -129,6 +129,14 @@ class StudentPortalController extends Controller
             ->get()
             ->map(function (Program $program) use ($user, $accessService) {
                 $program->access_summary = $accessService->getAccessSummary($user, $program);
+                $lessonIds = $program->courses->flatMap->modules->flatMap->lessons->pluck('id');
+                $completedCount = LessonProgress::query()
+                    ->where('user_id', $user->id)
+                    ->whereIn('lesson_id', $lessonIds)
+                    ->where('is_completed', true)
+                    ->count();
+                $program->total_lessons = $lessonIds->count();
+                $program->progress_percent = $lessonIds->count() > 0 ? (int) round(($completedCount / $lessonIds->count()) * 100) : 0;
                 $program->first_lesson_slug = $program->courses->first()?->modules->first()?->lessons->first()?->slug;
                 return $program;
             });

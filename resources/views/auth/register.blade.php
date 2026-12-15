@@ -107,14 +107,14 @@
             </div>
 
             <button type="submit"
-                class="w-full py-2.5 sm:py-3 mt-1 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-white font-bold text-sm shadow-sm shadow-orange-500/20 transition">
+                class="w-full py-2.5 sm:py-3 mt-1 rounded-xl bg-[#9561D9] hover:bg-[#7E4BC4] text-white font-bold text-sm shadow-sm shadow-purple-500/20 transition">
                 Daftar
             </button>
         </form>
 
         <p class="mt-4 pt-3.5 border-t border-slate-100 text-xs text-slate-500">
             Sudah punya akun?
-            <a href="{{ route('login') }}" class="text-[#F96B27] font-bold hover:underline">Masuk</a>
+            <a href="{{ route('login') }}" class="text-[#9561D9] font-bold hover:underline">Masuk</a>
         </p>
     </div>
 </div>

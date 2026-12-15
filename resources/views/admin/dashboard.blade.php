@@ -6,22 +6,22 @@
 @section('content')
 <div class="space-y-6" x-data="{ tab: 'overview', extendModalId: null, extendStudentName: '' }">
     <!-- Top Welcome Banner + Quick Stats -->
-    <div class="bg-gradient-to-r from-[#0F2942] to-[#1E3A5F] rounded-3xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-gradient-to-r from-[#F0E6FC] via-[#F7F1FE] to-[#FFF7E2] rounded-2xl p-6 border border-[#E6D6FA] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-orange-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-white text-[#6B3FA0] text-[11px] font-bold uppercase tracking-wider mb-2">
                 CStation Control Center
             </span>
-            <h2 class="text-2xl font-extrabold tracking-tight">Kelola Platform CStation Learning</h2>
-            <p class="text-xs text-slate-300 mt-1">
-                Verifikasi pembayaran membership, kelola enrollment & jadwal WITA, atur program, dan pantau audit log.
+            <h2 class="text-2xl font-extrabold text-[#201D29] tracking-tight">Kelola Platform CStation Learning</h2>
+            <p class="text-xs text-slate-600 mt-1">
+                Verifikasi pembayaran membership, kelola enrollment &amp; jadwal, atur program, dan pantau audit log.
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('home') }}" target="_blank" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
-                ↗ Lihat Website Publik
+            <a href="{{ route('home') }}" target="_blank" class="px-4 py-2 rounded-xl bg-white hover:bg-[#FAF8F5] border border-[#EAE6F3] text-[#201D29] text-xs font-bold transition">
+                ↗ Website Publik
             </a>
-            <a href="{{ route('schedule.public') }}" target="_blank" class="px-4 py-2 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-xs font-bold transition">
-                📅 Kalender WITA Publik
+            <a href="{{ route('schedule.public') }}" target="_blank" class="px-4 py-2 rounded-xl bg-[#9561D9] hover:bg-[#7E4BC4] text-white text-xs font-bold transition">
+                📅 Kalender Jadwal
             </a>
         </div>
     </div>
@@ -90,34 +90,34 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-[#EAE6F3]">
         <button type="button" @click="tab = 'overview'"
-            :class="tab === 'overview' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'overview' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
             Verifikasi Pembayaran
             @if($stats['pending_payments'] > 0)
-                <span class="px-1.5 py-0.5 rounded-full bg-white text-[#F96B27] text-[10px]">{{ $stats['pending_payments'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-[#FFD45A] text-[#201D29] text-[10px]">{{ $stats['pending_payments'] }}</span>
             @endif
         </button>
         <button type="button" @click="tab = 'enrollments'"
-            :class="tab === 'enrollments' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'enrollments' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition">
-            Enrollment & Jadwal WITA
+            Enrollment &amp; Jadwal
         </button>
         <button type="button" @click="tab = 'programs'"
-            :class="tab === 'programs' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'programs' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition">
-            Program & Kurikulum
+            Program &amp; Kurikulum
         </button>
         <button type="button" @click="tab = 'users'"
-            :class="tab === 'users' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'users' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition">
-            User & Role
+            User &amp; Role
         </button>
         <button type="button" @click="tab = 'settings'"
-            :class="tab === 'settings' ? 'bg-[#F96B27] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'settings' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition">
-            Pengaturan & Audit Log
+            Pengaturan &amp; Audit Log
         </button>
     </div>
 

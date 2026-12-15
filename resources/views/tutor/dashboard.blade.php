@@ -6,17 +6,17 @@
 @section('content')
 <div class="space-y-6" x-data="{ tab: 'classes' }">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-indigo-900 to-indigo-700 rounded-3xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-gradient-to-r from-[#F0E6FC] via-[#F7F1FE] to-[#FFF7E2] rounded-2xl p-6 border border-[#E6D6FA] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-[11px] font-bold uppercase tracking-wider mb-2">
+            <span class="inline-block px-3 py-1 rounded-full bg-white text-[#6B3FA0] text-[11px] font-bold uppercase tracking-wider mb-2">
                 {{ $isAdmin ? 'Tutor Workspace (Mode Pengawasan Admin)' : 'Tutor Workspace' }}
             </span>
-            <h2 class="text-2xl font-extrabold tracking-tight">Bimbingan Kelas & Penilaian Tugas</h2>
-            <p class="text-xs text-indigo-100/90 mt-1">
+            <h2 class="text-2xl font-extrabold text-[#201D29] tracking-tight">Bimbingan Kelas &amp; Penilaian Tugas</h2>
+            <p class="text-xs text-slate-600 mt-1">
                 Tandai sesi selesai untuk menghitung masa akses 1 bulan kalender murid, buat tugas baru, dan berikan koreksi.
             </p>
         </div>
-        <button type="button" @click="tab = 'create_assignment'" class="px-4 py-2.5 rounded-xl bg-[#F96B27] hover:bg-[#E55A17] text-white text-xs font-bold transition shrink-0">
+        <button type="button" @click="tab = 'create_assignment'" class="px-5 py-2.5 rounded-xl bg-[#9561D9] hover:bg-[#7E4BC4] text-white text-xs font-bold transition shrink-0">
             + Buat Tugas Baru
         </button>
     </div>
@@ -65,22 +65,22 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-[#EAE6F3]">
         <button type="button" @click="tab = 'classes'"
-            :class="tab === 'classes' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'classes' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition">
-            Kelas & Sesi Les
+            Kelas &amp; Sesi Les
         </button>
         <button type="button" @click="tab = 'submissions'"
-            :class="tab === 'submissions' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'submissions' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
             Antrean Penilaian Tugas
             @if($stats['pending_submissions'] > 0)
-                <span class="px-1.5 py-0.5 rounded-full bg-white text-indigo-700 text-[10px]">{{ $stats['pending_submissions'] }}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-[#FFD45A] text-[#201D29] text-[10px]">{{ $stats['pending_submissions'] }}</span>
             @endif
         </button>
         <button type="button" @click="tab = 'create_assignment'"
-            :class="tab === 'create_assignment' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            :class="tab === 'create_assignment' ? 'bg-[#9561D9] text-white' : 'text-slate-600 hover:bg-[#FAF8F5]'"
             class="px-4 py-2 rounded-xl text-xs font-bold transition">
             + Buat Tugas Baru
         </button>

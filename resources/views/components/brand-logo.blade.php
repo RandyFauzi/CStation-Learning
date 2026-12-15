@@ -21,7 +21,7 @@
     <img src="{{ asset('images/logo.webp') }}"
          alt="CStation Logo"
          class="{{ $imgClass }} object-contain shrink-0 drop-shadow-sm group-hover:scale-105 transition" />
-    <span class="font-extrabold {{ $textClass }} tracking-tight text-slate-900 leading-none">
-        CStation @if($tag)<span class="ml-0.5 text-[10px] font-extrabold text-[#F96B27] uppercase tracking-wider">{{ $tag }}</span>@endif
+    <span class="font-extrabold {{ $textClass }} tracking-tight text-[#201D29] leading-none">
+        CStation @if($tag)<span class="ml-0.5 text-[10px] font-extrabold text-[#9561D9] uppercase tracking-wider">{{ $tag }}</span>@endif
     </span>
 </a>
